@@ -1,0 +1,22 @@
+# Deterministic production output
+dist/
+
+# Local package and Cloudflare tooling state
+node_modules/
+.pnpm-store/
+.wrangler/
+
+# Environment files and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Local editor and operating-system artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Unused Mentor PHP form examples; not part of the active static product
+forms/

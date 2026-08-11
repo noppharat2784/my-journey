@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th" data-telemetry-enabled="false">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Personality Types | My Journey</title>
+  <meta name="description" content="สำรวจ MBTI Personality Types ทั้ง 16 แบบ แบ่งเป็น Analysts, Diplomats, Sentinels และ Explorers" data-i18n-attr="content:meta.types.description">
+  <meta name="keywords" content="MBTI, Personality Types, 16 Types, บุคลิกภาพ" data-i18n-attr="content:meta.types.keywords">
+
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Poppins:wght@400;500;600;700&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <link href="assets/css/main.css" rel="stylesheet">
+</head>
+
+<body class="mbti-page type-explorer-page" data-page-title-key="meta.types.title">
+
+  <header id="header" class="header d-flex align-items-center sticky-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+      <a href="index.html" class="logo d-flex align-items-center me-auto" aria-label="กลับหน้าแรก My Journey" data-i18n-attr="aria-label:nav.logoHome">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-compass"></i></span>
+        <span class="sitename">My Journey</span>
+      </a>
+
+      <nav id="navmenu" class="navmenu" aria-label="เมนูหลัก" data-i18n-attr="aria-label:nav.mainLabel">
+        <ul>
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="typing.html" data-i18n="nav.findType">Find Your Type</a></li>
+          <li><a href="index.html#mbti-basics" data-i18n="nav.basics">MBTI Basics</a></li>
+          <li><a href="types.html" class="active" aria-current="page" data-i18n="nav.types">Personality Types</a></li>
+          <li><a href="compare.html" data-i18n="nav.compare">Compare</a></li>
+          <li><a href="careers.html" data-i18n="nav.careers">Careers</a></li>
+          <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+          <li class="mobile-language-item d-xl-none"><span data-i18n="language.mobileLabel">ภาษา / Language</span><div class="mobile-language-options" role="group" aria-label="เปลี่ยนภาษา" data-i18n-attr="aria-label:language.change"><button type="button" class="language-option" data-language="th" aria-pressed="false">ไทย</button><button type="button" class="language-option" data-language="en" aria-pressed="false">English</button></div></li>
+        </ul>
+        <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navmenu" data-i18n-attr="aria-label:nav.openMenu"></button>
+      </nav>
+
+      <div class="language-switcher d-none d-xl-flex" role="group" aria-label="เปลี่ยนภาษา" data-i18n-attr="aria-label:language.change"><button type="button" class="language-option" data-language="th" aria-pressed="false">TH</button><span aria-hidden="true">|</span><button type="button" class="language-option" data-language="en" aria-pressed="false">EN</button></div>
+      <a class="btn-getstarted" href="types.html" data-i18n="nav.exploreTypes">Explore Types</a>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <section class="explorer-page-hero section" aria-labelledby="types-page-title">
+      <div class="container position-relative">
+        <div class="explorer-hero-content" data-aos="fade-up">
+          <span class="eyebrow" data-i18n="types.hero.eyebrow">16 Types · 4 Families</span>
+          <h1 id="types-page-title"><span data-i18n="types.hero.title">Personality Types</span><br><span data-i18n="types.hero.subtitle">Discover Your Type</span></h1>
+          <p data-i18n="types.hero.description">สำรวจบุคลิกทั้ง 16 แบบ เรียนรู้แนวโน้มด้านการคิด การสื่อสาร และการทำงานร่วมกับผู้อื่น</p>
+          <nav class="group-jump-links" aria-label="เลือกกลุ่ม Personality Type" data-i18n-attr="aria-label:types.hero.groupNavLabel">
+            <a href="#analysts"><span class="group-dot analysts-dot" aria-hidden="true"></span>Analysts</a>
+            <a href="#diplomats"><span class="group-dot diplomats-dot" aria-hidden="true"></span>Diplomats</a>
+            <a href="#sentinels"><span class="group-dot sentinels-dot" aria-hidden="true"></span>Sentinels</a>
+            <a href="#explorers"><span class="group-dot explorers-dot" aria-hidden="true"></span>Explorers</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="type-tools-section section" aria-labelledby="type-tools-title">
+      <div class="container">
+        <h2 id="type-tools-title" class="visually-hidden" data-i18n="types.tools.title">Search and filter personality types</h2>
+        <div class="type-tools" data-type-tools>
+          <div class="type-search">
+            <label for="type-search" data-i18n="types.search.label">Search personality types</label>
+            <div class="type-search-control">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input type="search" id="type-search" placeholder="Search personality types..." data-i18n-attr="placeholder:types.search.placeholder" aria-describedby="type-search-help" autocomplete="off">
+            </div>
+            <p id="type-search-help" data-i18n="types.search.help">ค้นหาจาก Type, ชื่อ หรือกลุ่มบุคลิก</p>
+          </div>
+          <div class="type-filter-area">
+            <span id="type-filter-label" class="type-filter-label" data-i18n="types.filter.label">Filter by group</span>
+            <div class="type-filters" role="group" aria-labelledby="type-filter-label">
+              <button type="button" class="type-filter-btn active" data-group="all" aria-pressed="true" data-i18n="types.filter.all">All</button>
+              <button type="button" class="type-filter-btn" data-group="Analysts" aria-pressed="false">Analysts</button>
+              <button type="button" class="type-filter-btn" data-group="Diplomats" aria-pressed="false">Diplomats</button>
+              <button type="button" class="type-filter-btn" data-group="Sentinels" aria-pressed="false">Sentinels</button>
+              <button type="button" class="type-filter-btn" data-group="Explorers" aria-pressed="false">Explorers</button>
+            </div>
+            <div class="type-tools-footer">
+              <p id="type-result-count" class="type-result-count" aria-live="polite">แสดง 16 Personality Types</p>
+              <a href="compare.html" class="type-compare-link"><span data-i18n="types.tools.compare">Compare Types</span> <i class="bi bi-arrow-left-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </div>
+        <div id="type-empty-state" class="type-empty-state" hidden>
+          <span class="type-empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+          <h2 data-i18n="types.empty.title">No Personality Types Found</h2>
+          <p data-i18n="types.empty.text">ไม่พบ Type ที่ตรงกับคำค้นหา ลองใช้ Type Code เช่น INTJ หรือเลือกกลุ่มบุคลิกอื่น</p>
+          <button type="button" class="btn-primary-brand" data-clear-type-filters data-i18n="types.empty.clear">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="analysts" class="type-group-section section" aria-labelledby="analysts-title">
+      <div class="container">
+        <div class="type-group-heading analysts-heading" data-aos="fade-up">
+          <span class="type-group-icon" aria-hidden="true"><i class="bi bi-lightbulb"></i></span>
+          <div>
+            <span class="section-kicker">NT Group</span>
+            <h2 id="analysts-title">Analysts</h2>
+            <p data-i18n="types.groups.analysts">กลุ่มที่มักสำรวจเหตุผล กลยุทธ์ ระบบ และความเป็นไปได้เชิงแนวคิด</p>
+          </div>
+        </div>
+        <div class="type-card-grid" data-type-grid="Analysts"></div>
+      </div>
+    </section>
+
+    <section id="diplomats" class="type-group-section section light-background" aria-labelledby="diplomats-title">
+      <div class="container">
+        <div class="type-group-heading diplomats-heading" data-aos="fade-up">
+          <span class="type-group-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
+          <div>
+            <span class="section-kicker">NF Group</span>
+            <h2 id="diplomats-title">Diplomats</h2>
+            <p data-i18n="types.groups.diplomats">กลุ่มที่มักสนใจความหมาย คุณค่า ความสัมพันธ์ และการเติบโตของผู้คน</p>
+          </div>
+        </div>
+        <div class="type-card-grid" data-type-grid="Diplomats"></div>
+      </div>
+    </section>
+
+    <section id="sentinels" class="type-group-section section" aria-labelledby="sentinels-title">
+      <div class="container">
+        <div class="type-group-heading sentinels-heading" data-aos="fade-up">
+          <span class="type-group-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+          <div>
+            <span class="section-kicker">SJ Group</span>
+            <h2 id="sentinels-title">Sentinels</h2>
+            <p data-i18n="types.groups.sentinels">กลุ่มที่มักให้ความสำคัญกับความรับผิดชอบ ความต่อเนื่อง และรายละเอียดที่ใช้งานได้จริง</p>
+          </div>
+        </div>
+        <div class="type-card-grid" data-type-grid="Sentinels"></div>
+      </div>
+    </section>
+
+    <section id="explorers" class="type-group-section section light-background" aria-labelledby="explorers-title">
+      <div class="container">
+        <div class="type-group-heading explorers-heading" data-aos="fade-up">
+          <span class="type-group-icon" aria-hidden="true"><i class="bi bi-compass"></i></span>
+          <div>
+            <span class="section-kicker">SP Group</span>
+            <h2 id="explorers-title">Explorers</h2>
+            <p data-i18n="types.groups.explorers">กลุ่มที่มักเรียนรู้จากประสบการณ์ ปรับตัวกับสถานการณ์ และลงมือแก้ปัญหา</p>
+          </div>
+        </div>
+        <div class="type-card-grid" data-type-grid="Explorers"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer mbti-footer position-relative light-background">
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6 footer-about">
+          <a href="index.html" class="logo d-flex align-items-center">
+            <span class="brand-mark" aria-hidden="true"><i class="bi bi-compass"></i></span>
+            <span class="sitename">My Journey</span>
+          </a>
+          <p class="mt-3" data-i18n="footer.tagline">พื้นที่สำหรับสำรวจบุคลิก ความสนใจ และโลกของการทำงาน</p>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2 footer-links">
+          <h3 data-i18n="footer.explore">Explore</h3>
+          <ul>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="typing.html" data-i18n="nav.findType">Find Your Type</a></li>
+            <li><a href="index.html#mbti-basics" data-i18n="nav.basics">MBTI Basics</a></li>
+            <li><a href="types.html" data-i18n="nav.types">Personality Types</a></li>
+            <li><a href="compare.html" data-i18n="footer.compareTypes">Compare Types</a></li>
+            <li><a href="careers.html" data-i18n="footer.careers">Career Explorer</a></li>
+            <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+            <li><a href="index.html#sources" data-i18n="footer.sources">Sources</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-6 col-md-12 footer-disclaimer">
+          <h3 data-i18n="footer.importantTitle">Important Note</h3>
+          <p data-i18n="footer.disclaimer">MBTI เป็นกรอบแนวคิดสำหรับสำรวจแนวโน้มและความชอบของบุคคล ไม่ใช่เครื่องมือวินิจฉัย และไม่ควรใช้ Type เพียงอย่างเดียวในการตัดสินความสามารถ คุณค่า หรืออนาคตของบุคคล</p>
+        </div>
+      </div>
+    </div>
+    <div class="container copyright text-center mt-4">
+      <p>© <span data-i18n="footer.copyright">Copyright</span> <strong class="px-1 sitename">My Journey</strong> <span data-i18n="footer.rights">All Rights Reserved</span></p>
+      <div class="credits">
+        <span data-i18n="footer.designedBy">Designed by</span> <a href="https://bootstrapmade.com/">BootstrapMade</a> | <a href="https://bootstrapmade.com/tools/">DevTools</a>
+      </div>
+    </div>
+  </footer>
+
+  <a href="#main" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="กลับไปด้านบน" data-i18n-attr="aria-label:common.scrollTop"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+  <div id="preloader" aria-hidden="true"></div>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/php-email-form/validate.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/js/translations.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/mbti-data.js"></script>
+  <script src="assets/js/types.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+
+</html>

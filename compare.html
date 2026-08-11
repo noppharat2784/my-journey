@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="th" data-telemetry-enabled="false">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Compare Personality Types | My Journey</title>
+  <meta name="description" content="เปรียบเทียบ MBTI Personality Types สองแบบผ่าน Preference ภาพรวม จุดแข็ง การสื่อสาร และแนวทางการเติบโต" data-i18n-attr="content:meta.compare.description">
+  <meta name="keywords" content="MBTI, Compare Personality Types, Personality Types, เปรียบเทียบบุคลิก" data-i18n-attr="content:meta.compare.keywords">
+
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Poppins:wght@400;500;600;700&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <link href="assets/css/main.css" rel="stylesheet">
+</head>
+
+<body class="mbti-page compare-page" data-page-title-key="meta.compare.title">
+
+  <header id="header" class="header d-flex align-items-center sticky-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+      <a href="index.html" class="logo d-flex align-items-center me-auto" aria-label="กลับหน้าแรก My Journey" data-i18n-attr="aria-label:nav.logoHome">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-compass"></i></span>
+        <span class="sitename">My Journey</span>
+      </a>
+
+      <nav id="navmenu" class="navmenu" aria-label="เมนูหลัก" data-i18n-attr="aria-label:nav.mainLabel">
+        <ul>
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="typing.html" data-i18n="nav.findType">Find Your Type</a></li>
+          <li><a href="index.html#mbti-basics" data-i18n="nav.basics">MBTI Basics</a></li>
+          <li><a href="types.html" data-i18n="nav.types">Personality Types</a></li>
+          <li><a href="compare.html" class="active" aria-current="page" data-i18n="nav.compare">Compare</a></li>
+          <li><a href="careers.html" data-i18n="nav.careers">Careers</a></li>
+          <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+          <li class="mobile-language-item d-xl-none"><span data-i18n="language.mobileLabel">ภาษา / Language</span><div class="mobile-language-options" role="group" aria-label="เปลี่ยนภาษา" data-i18n-attr="aria-label:language.change"><button type="button" class="language-option" data-language="th" aria-pressed="false">ไทย</button><button type="button" class="language-option" data-language="en" aria-pressed="false">English</button></div></li>
+        </ul>
+        <button type="button" class="mobile-nav-toggle d-xl-none bi bi-list" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navmenu" data-i18n-attr="aria-label:nav.openMenu"></button>
+      </nav>
+
+      <div class="language-switcher d-none d-xl-flex" role="group" aria-label="เปลี่ยนภาษา" data-i18n-attr="aria-label:language.change"><button type="button" class="language-option" data-language="th" aria-pressed="false">TH</button><span aria-hidden="true">|</span><button type="button" class="language-option" data-language="en" aria-pressed="false">EN</button></div>
+      <a class="btn-getstarted" href="types.html" data-i18n="nav.exploreTypes">Explore Types</a>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <section class="compare-page-hero section" aria-labelledby="compare-page-title">
+      <div class="container position-relative">
+        <div class="compare-intro" data-aos="fade-up">
+          <span class="eyebrow" data-i18n="compare.hero.eyebrow">Preference-based Comparison</span>
+          <h1 id="compare-page-title" data-i18n="compare.hero.title">Compare Personality Types</h1>
+          <p data-i18n="compare.hero.description">เลือก Personality Types สองแบบเพื่อดูความเหมือน ความแตกต่าง และแนวโน้มด้านการคิด การสื่อสาร และการทำงาน</p>
+          <p class="compare-method-note"><i class="bi bi-info-circle" aria-hidden="true"></i> <span data-i18n="compare.hero.note">การเปรียบเทียบนี้มีไว้เพื่อช่วยทำความเข้าใจความแตกต่างของ Preference ไม่ใช่การจัดอันดับหรือวัดความเข้ากันได้ของบุคคล</span></p>
+        </div>
+
+        <div class="compare-controls" data-aos="fade-up" data-aos-delay="100" aria-label="เลือก Personality Types สำหรับเปรียบเทียบ" data-i18n-attr="aria-label:compare.controls.label">
+          <div class="compare-selector">
+            <label for="compare-type-a" data-i18n="compare.controls.first">First personality type</label>
+            <select id="compare-type-a" data-compare-select="a"></select>
+          </div>
+          <div class="compare-swap-wrap">
+            <span aria-hidden="true">VS</span>
+            <button type="button" class="compare-swap" data-compare-swap aria-label="Swap personality types" data-i18n-attr="aria-label:compare.controls.swapAria"><i class="bi bi-arrow-left-right" aria-hidden="true"></i> <span data-i18n="compare.controls.swap">Swap</span></button>
+          </div>
+          <div class="compare-selector">
+            <label for="compare-type-b" data-i18n="compare.controls.second">Second personality type</label>
+            <select id="compare-type-b" data-compare-select="b"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="compare-visual-section section" aria-labelledby="selected-types-title">
+      <div class="container">
+        <h2 id="selected-types-title" class="visually-hidden" data-i18n="compare.selectedTitle">Selected personality types</h2>
+        <div class="compare-hero">
+          <article class="compare-person" data-compare-person="a" data-aos="fade-up">
+            <figure class="compare-person-image"><img data-compare-image="a" alt=""></figure>
+            <span class="compare-person-group" data-compare-group="a"></span>
+            <h2><span data-compare-code="a"></span><small data-compare-title="a"></small></h2>
+          </article>
+          <span class="compare-vs" aria-hidden="true">VS</span>
+          <article class="compare-person" data-compare-person="b" data-aos="fade-up" data-aos-delay="100">
+            <figure class="compare-person-image"><img data-compare-image="b" alt=""></figure>
+            <span class="compare-person-group" data-compare-group="b"></span>
+            <h2><span data-compare-code="b"></span><small data-compare-title="b"></small></h2>
+          </article>
+        </div>
+        <p class="same-type-note" data-same-type-note hidden aria-live="polite"><i class="bi bi-info-circle" aria-hidden="true"></i><span data-i18n="compare.sameType">คุณเลือก Personality Type เดียวกันทั้งสองฝั่ง สามารถเลือก Type อื่นเพื่อดูความแตกต่างได้</span></p>
+      </div>
+    </section>
+
+    <section class="preference-section section light-background" aria-labelledby="preference-title">
+      <div class="container">
+        <div class="section-heading" data-aos="fade-up">
+          <span class="section-kicker" data-i18n="compare.preference.kicker">The Four Dimensions</span>
+          <h2 id="preference-title" data-i18n="compare.preference.title">Preference Comparison</h2>
+          <p data-i18n="compare.preference.description">เปรียบเทียบตัวอักษร Preference โดยระบุทั้งส่วนที่เหมือนและแตกต่างอย่างชัดเจน</p>
+        </div>
+        <div class="preference-comparison" data-aos="fade-up">
+          <table>
+            <caption class="visually-hidden" data-i18n="compare.preference.caption">Comparison of the four MBTI preference dimensions</caption>
+            <thead><tr><th scope="col" data-i18n="compare.preference.dimension">Dimension</th><th scope="col" data-table-code="a"></th><th scope="col" data-i18n="compare.preference.result">Result</th><th scope="col" data-table-code="b"></th></tr></thead>
+            <tbody data-preference-rows></tbody>
+          </table>
+        </div>
+        <div class="preference-summary-grid">
+          <article class="preference-summary-card" data-aos="fade-up">
+            <span class="preference-summary-icon shared-icon" aria-hidden="true"><i class="bi bi-intersect"></i></span>
+            <h3 data-i18n="compare.preference.whatShare">What They Share</h3>
+            <div data-shared-preferences></div>
+          </article>
+          <article class="preference-summary-card" data-aos="fade-up" data-aos-delay="100">
+            <span class="preference-summary-icon different-icon" aria-hidden="true"><i class="bi bi-signpost-split"></i></span>
+            <h3 data-i18n="compare.preference.whereDiffer">Where They Differ</h3>
+            <div data-different-preferences></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="interaction-section section" aria-labelledby="interaction-title">
+      <div class="container">
+        <div class="section-heading" data-aos="fade-up">
+          <span class="section-kicker" data-i18n="compare.interaction.kicker">รูปแบบการปฏิสัมพันธ์ระหว่าง Personality Types</span>
+          <h2 id="interaction-title" data-i18n="compare.interaction.title">Interaction Dynamics</h2>
+          <p data-i18n="compare.interaction.description">สำรวจจุดร่วม ความแตกต่าง และแนวโน้มที่อาจเกิดขึ้นเมื่อ Preference สองรูปแบบมีปฏิสัมพันธ์กัน</p>
+        </div>
+
+        <p class="interaction-method-note" role="note" data-aos="fade-up"><i class="bi bi-info-circle" aria-hidden="true"></i> <span data-i18n="compare.interaction.note">Interaction Dynamics เป็นแนวทางสำหรับทำความเข้าใจความแตกต่างของ Preference ไม่ใช่การทำนายว่าคนสองคนจะเข้ากันได้หรือไม่ได้</span></p>
+
+        <details class="interaction-explainer" data-aos="fade-up">
+          <summary>
+            <span><i class="bi bi-info-circle" aria-hidden="true"></i> <span data-i18n="compare.explainer.title">How Interaction Insights Are Generated</span></span>
+            <span class="interaction-explainer-action" aria-hidden="true"><span class="show-label" data-i18n="compare.explainer.show">Show</span><span class="hide-label" data-i18n="compare.explainer.hide">Hide</span><i class="bi bi-chevron-down"></i></span>
+          </summary>
+          <div class="interaction-explainer-content">
+            <p><strong data-i18n="compare.explainer.lead">Interaction Dynamics สร้างจากการเปรียบเทียบ Preference ทั้ง 4 มิติของ Type สองฝั่ง และกฎการอธิบายทั่วไปของแต่ละ Preference</strong></p>
+            <p data-i18n="compare.explainer.note">ข้อความเหล่านี้เป็นแนวทางสำหรับสำรวจความแตกต่าง ไม่ใช่การทำนายความเข้ากันได้หรือผลลัพธ์ของความสัมพันธ์จริง</p>
+            <ol class="interaction-generation-flow">
+              <li><span data-i18n="compare.explainer.typeTitle">Type descriptions</span><p data-i18n="compare.explainer.typeText">ข้อมูลเฉพาะของแต่ละ Type มาจากชุดคำอธิบาย 16 Types ที่ดูแลแยกจากกฎปฏิสัมพันธ์</p></li>
+              <li><span data-i18n="compare.explainer.preferenceTitle">Preference comparison</span><p data-i18n="compare.explainer.preferenceText">ระบบระบุ Preference ที่เหมือนและต่างกันจากตัวอักษร E/I, S/N, T/F และ J/P</p></li>
+              <li><span data-i18n="compare.explainer.interpretationTitle">General interpretation</span><p data-i18n="compare.explainer.interpretationText">ข้อสังเกตด้านปฏิสัมพันธ์มาจากกฎทั่วไปของแต่ละมิติ ไม่ได้มาจากข้อสรุปเฉพาะคู่ Type</p></li>
+            </ol>
+            <p class="interaction-basis-reminder"><i class="bi bi-diagram-2" aria-hidden="true"></i> <span data-i18n="compare.explainer.basis">Basis ที่แสดงในแต่ละหัวข้อช่วยบอกว่า insight นั้นอ้างอิง Preference ใด เช่น Shared N หรือ Different E/I</span></p>
+          </div>
+        </details>
+
+        <article class="interaction-snapshot" aria-labelledby="interaction-snapshot-title" data-aos="fade-up">
+          <div class="interaction-snapshot-heading">
+            <span class="interaction-snapshot-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+            <div><span class="section-kicker" data-i18n="compare.snapshot.kicker">At a Glance</span><h3 id="interaction-snapshot-title" data-i18n="compare.snapshot.title">Interaction Snapshot</h3></div>
+          </div>
+          <div class="interaction-snapshot-grid">
+            <div><strong data-i18n="compare.snapshot.shared">Shared Preferences</strong><div class="interaction-badges" data-interaction-shared></div></div>
+            <div><strong data-i18n="compare.snapshot.different">Different Preferences</strong><div class="interaction-badges" data-interaction-different></div></div>
+          </div>
+          <p class="interaction-snapshot-copy" data-interaction-summary></p>
+        </article>
+
+        <div class="interaction-domains" data-interaction-domains aria-label="Interaction domains" data-i18n-attr="aria-label:compare.interaction.domainsLabel"></div>
+
+        <aside class="interaction-disclaimer" aria-label="ข้อจำกัดของ Interaction Dynamics" data-i18n-attr="aria-label:compare.interaction.disclaimerLabel" data-aos="fade-up">
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+          <div><strong data-i18n="compare.interaction.disclaimerTitle">No personality-type pairing is inherently compatible or incompatible.</strong><p data-i18n="compare.interaction.disclaimer">ไม่มีคู่ Personality Type ใดที่สามารถสรุปได้โดยตัว Type เพียงอย่างเดียวว่าเข้ากันได้หรือเข้ากันไม่ได้ ความสัมพันธ์จริงยังขึ้นอยู่กับประสบการณ์ คุณค่า การสื่อสาร สถานการณ์ และปัจจัยอื่นอีกมาก</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="comparison-section section" aria-labelledby="overview-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.overviewKicker">Personality Overview</span><h2 id="overview-compare-title" data-i18n="compare.sections.overviewTitle">Personality Overview</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><p data-compare-text="overview" data-side="a"></p></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><p data-compare-text="overview" data-side="b"></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section light-background" aria-labelledby="traits-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.traitsKicker">Common Tendencies</span><h2 id="traits-compare-title" data-i18n="compare.sections.traitsTitle">Key Traits</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><ul class="comparison-list" data-compare-list="traits" data-side="a"></ul></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><ul class="comparison-list" data-compare-list="traits" data-side="b"></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section" aria-labelledby="strengths-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.strengthsKicker">Positive Tendencies</span><h2 id="strengths-compare-title" data-i18n="compare.sections.strengthsTitle">Strengths</h2><p data-i18n="compare.sections.strengthsHelp">จุดแข็งหรือแนวโน้มเชิงบวกที่อาจพบได้ในแต่ละ Type</p></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><ul class="comparison-list" data-compare-list="strengths" data-side="a"></ul></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><ul class="comparison-list" data-compare-list="strengths" data-side="b"></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section light-background" aria-labelledby="challenges-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.challengesKicker">Development Areas</span><h2 id="challenges-compare-title" data-i18n="compare.sections.challengesTitle">Potential Challenges</h2><p data-i18n="compare.sections.challengesHelp">ประเด็นที่แต่ละ Type อาจต้องให้ความสำคัญในการพัฒนาตนเอง</p></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><ul class="comparison-list" data-compare-list="challenges" data-side="a"></ul></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><ul class="comparison-list" data-compare-list="challenges" data-side="b"></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section" aria-labelledby="communication-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.communicationKicker">Interaction</span><h2 id="communication-compare-title" data-i18n="compare.sections.communicationTitle">Communication Style</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><p data-compare-text="communication" data-side="a"></p></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><p data-compare-text="communication" data-side="b"></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section light-background" aria-labelledby="study-work-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.studyKicker">Learning and Collaboration</span><h2 id="study-work-compare-title" data-i18n="compare.sections.studyTitle">Study &amp; Work</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><p data-compare-text="studyWork" data-side="a"></p></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><p data-compare-text="studyWork" data-side="b"></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section" aria-labelledby="relationships-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.relationshipsKicker">Understanding Differences</span><h2 id="relationships-compare-title" data-i18n="compare.sections.relationshipsTitle">Relationships</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><p data-compare-text="relationships" data-side="a"></p></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><p data-compare-text="relationships" data-side="b"></p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison-section section light-background" aria-labelledby="growth-compare-title">
+      <div class="container">
+        <div class="comparison-section-heading"><span class="section-kicker" data-i18n="compare.sections.growthKicker">Room to Grow</span><h2 id="growth-compare-title" data-i18n="compare.sections.growthTitle">Personal Growth</h2></div>
+        <div class="comparison-grid">
+          <article class="comparison-column" data-aos="fade-up"><h3><span data-compare-code="a"></span><small data-compare-title="a"></small></h3><p data-compare-text="growth" data-side="a"></p></article>
+          <article class="comparison-column" data-aos="fade-up" data-aos-delay="100"><h3><span data-compare-code="b"></span><small data-compare-title="b"></small></h3><p data-compare-text="growth" data-side="b"></p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer" class="footer mbti-footer position-relative light-background">
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6 footer-about">
+          <a href="index.html" class="logo d-flex align-items-center"><span class="brand-mark" aria-hidden="true"><i class="bi bi-compass"></i></span><span class="sitename">My Journey</span></a>
+          <p class="mt-3" data-i18n="footer.tagline">พื้นที่สำหรับสำรวจบุคลิก ความสนใจ และโลกของการทำงาน</p>
+        </div>
+        <div class="col-6 col-md-3 col-lg-2 footer-links">
+          <h3 data-i18n="footer.explore">Explore</h3>
+          <ul>
+            <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+            <li><a href="typing.html" data-i18n="nav.findType">Find Your Type</a></li>
+            <li><a href="index.html#mbti-basics" data-i18n="nav.basics">MBTI Basics</a></li>
+            <li><a href="types.html" data-i18n="nav.types">Personality Types</a></li>
+            <li><a href="compare.html" data-i18n="footer.compareTypes">Compare Types</a></li>
+            <li><a href="careers.html" data-i18n="footer.careers">Career Explorer</a></li>
+            <li><a href="index.html#about" data-i18n="nav.about">About</a></li>
+            <li><a href="index.html#sources" data-i18n="footer.sources">Sources</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-6 col-md-12 footer-disclaimer">
+          <h3 data-i18n="footer.importantTitle">Important Note</h3>
+          <p data-i18n="footer.disclaimer">MBTI เป็นกรอบแนวคิดสำหรับสำรวจแนวโน้มและความชอบของบุคคล ไม่ใช่เครื่องมือวินิจฉัย และไม่ควรใช้ Type เพียงอย่างเดียวในการตัดสินความสามารถ คุณค่า หรืออนาคตของบุคคล</p>
+        </div>
+      </div>
+    </div>
+    <div class="container copyright text-center mt-4">
+      <p>© <span data-i18n="footer.copyright">Copyright</span> <strong class="px-1 sitename">My Journey</strong> <span data-i18n="footer.rights">All Rights Reserved</span></p>
+      <div class="credits"><span data-i18n="footer.designedBy">Designed by</span> <a href="https://bootstrapmade.com/">BootstrapMade</a> | <a href="https://bootstrapmade.com/tools/">DevTools</a></div>
+    </div>
+  </footer>
+
+  <a href="#main" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center" aria-label="กลับไปด้านบน" data-i18n-attr="aria-label:common.scrollTop"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+  <div id="preloader" aria-hidden="true"></div>
+
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/php-email-form/validate.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/js/translations.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/mbti-data.js"></script>
+  <script src="assets/js/interaction-rules.js"></script>
+  <script src="assets/js/compare.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+
+</html>
