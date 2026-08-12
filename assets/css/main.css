@@ -7834,6 +7834,14 @@ html {
   border-radius: 13px;
 }
 
+.typing-intro-adaptive {
+  max-width: 700px;
+  margin: -8px auto 18px;
+  color: #6f6578;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 .typing-hero-note {
   max-width: 790px;
   margin: 25px auto 0;
@@ -7944,30 +7952,37 @@ html {
   text-align: right;
 }
 
-.typing-progress-track {
-  overflow: hidden;
+.typing-progress-meter {
+  display: block;
+  width: 100%;
   height: 7px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: #eee9f3;
+}
+
+.typing-progress-meter::-webkit-progress-bar {
   background: #eee9f3;
   border-radius: 999px;
 }
 
-.typing-progress-fill {
-  display: block;
-  width: 0;
-  height: 100%;
+.typing-progress-meter::-webkit-progress-value {
   background: linear-gradient(90deg, #6f4cc3, #9a78df);
-  border-radius: inherit;
-  transition: width 0.2s ease;
+  border-radius: 999px;
 }
 
-.typing-progress-fill[data-progress-step="1"] { width: 12.5%; }
-.typing-progress-fill[data-progress-step="2"] { width: 25%; }
-.typing-progress-fill[data-progress-step="3"] { width: 37.5%; }
-.typing-progress-fill[data-progress-step="4"] { width: 50%; }
-.typing-progress-fill[data-progress-step="5"] { width: 62.5%; }
-.typing-progress-fill[data-progress-step="6"] { width: 75%; }
-.typing-progress-fill[data-progress-step="7"] { width: 87.5%; }
-.typing-progress-fill[data-progress-step="8"] { width: 100%; }
+.typing-progress-meter::-moz-progress-bar {
+  background: linear-gradient(90deg, #6f4cc3, #9a78df);
+  border-radius: 999px;
+}
+
+.typing-result-hero .typing-progress {
+  max-width: 680px;
+  margin: 0 auto 30px;
+  text-align: left;
+}
 
 .typing-phase {
   display: inline-flex;
@@ -8639,6 +8654,36 @@ html {
   font-weight: 700;
 }
 
+.best-fit-next-step {
+  margin-top: 26px;
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 76%);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(33, 26, 58, 0.06);
+}
+
+.best-fit-next-step h4 {
+  margin: 6px 0 10px;
+  color: var(--heading-color);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.best-fit-next-step p {
+  max-width: 720px;
+  margin: 0;
+  color: #625a6b;
+  line-height: 1.75;
+}
+
+.best-fit-next-actions {
+  align-items: center;
+}
+
+.best-fit-selected > .best-fit-change {
+  margin-top: 16px;
+}
+
 .best-fit-set-matrix-wrap {
   max-width: 100%;
   overflow-x: auto;
@@ -9117,10 +9162,37 @@ html {
 
 .journey-stepper-item {
   min-width: 0;
-  padding: 18px 14px;
+  padding: 0;
   border: 1px solid color-mix(in srgb, var(--default-color), transparent 88%);
   border-radius: 16px;
   background: color-mix(in srgb, var(--background-color), #fff 55%);
+}
+
+.journey-stepper-link,
+.journey-stepper-static {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  padding: 18px 14px;
+  border-radius: inherit;
+}
+
+.journey-stepper-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.journey-stepper-link:hover {
+  background: color-mix(in srgb, var(--accent-color), transparent 95%);
+}
+
+.journey-stepper-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-color), transparent 42%);
+  outline-offset: 3px;
+}
+
+.journey-stepper-item.journey-step-unavailable {
+  opacity: 0.62;
 }
 
 .journey-stepper-item.journey-step-completed,
@@ -9162,6 +9234,10 @@ html {
 .journey-preferences-intro {
   max-width: 900px;
   line-height: 1.8;
+}
+
+#preferences {
+  scroll-margin-top: 100px;
 }
 
 .journey-evidence-separation {
@@ -9390,7 +9466,8 @@ html {
     grid-template-columns: 1fr;
   }
 
-  .journey-stepper-item {
+  .journey-stepper-link,
+  .journey-stepper-static {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
@@ -9970,18 +10047,6 @@ html {
 .journey-stepper-item.journey-step-explore,
 .journey-stepper-item.journey-step-next {
   background: #ffffff;
-}
-
-.journey-stepper-link {
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.journey-stepper-link:focus-visible {
-  border-radius: 10px;
-  outline: 3px solid color-mix(in srgb, var(--accent-color), transparent 42%);
-  outline-offset: 4px;
 }
 
 .reflect-context-grid {

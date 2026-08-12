@@ -4,10 +4,11 @@
   const i18n = window.MBTICompassI18n;
   const dynamicsData = window.MBTICompassTypeDynamicsData;
   const contextApi = window.MBTICompassJourneyContext;
+  const journeyNavigation = window.MBTICompassJourneyNavigation;
   const telemetry = window.MBTICompassTelemetry;
   const heroRoot = document.querySelector("[data-dynamics-hero]");
   const contentRoot = document.querySelector("[data-dynamics-root]");
-  if (!i18n || !dynamicsData || !contextApi || !heroRoot || !contentRoot || typeof mbtiTypes === "undefined") return;
+  if (!i18n || !dynamicsData || !contextApi || !journeyNavigation || !heroRoot || !contentRoot || typeof mbtiTypes === "undefined") return;
 
   const MODES = Object.freeze({ GENERIC: "generic", REFERENCE: "reference", PERSONALIZED: "personalized" });
   const PROCESS_ORDER = Object.freeze(["Se", "Si", "Ne", "Ni", "Te", "Ti", "Fe", "Fi"]);
@@ -73,29 +74,12 @@
 
   function buildStepper() {
     const node = section("dynamics-stepper-section", "dynamics.steps.title", "dynamics-steps-title");
-    const list = element("ol", "journey-stepper dynamics-stepper");
-    const priorStatus = journeyContext ? "reviewed" : "explore";
-    const reviewStatus = reviewedType ? "reviewed" : (journeyContext ? "available" : "explore");
-    const steps = [
-      ["discover", priorStatus],
-      ["review", reviewStatus],
-      ["preferences", journeyContext ? "available" : "explore"],
-      ["dynamics", "current"],
-      ["apply", "next"],
-      ["compare", "available"]
-    ];
-    steps.forEach(([key, status], index) => {
-      const item = element("li", `journey-stepper-item journey-step-${status}`);
-      const number = element("span", "journey-stepper-number", String(index + 1).padStart(2, "0"));
-      number.setAttribute("aria-hidden", "true");
-      const copy = element("div", "journey-stepper-copy");
-      copy.append(
-        element("strong", "", t(`dynamics.steps.${key}.title`)),
-        element("span", "", t(`dynamics.steps.${key}.description`)),
-        element("small", "journey-stepper-status", t(`dynamics.steps.status.${status}`))
-      );
-      item.append(number, copy);
-      list.append(item);
+    const list = journeyNavigation.buildStepper({
+      currentStage: "dynamics",
+      hasAssessment: Boolean(journeyContext),
+      reviewStatus: journeyContext?.bestFitReview.status,
+      selectedType: reviewedType,
+      className: "journey-stepper dynamics-stepper"
     });
     node.append(list);
     return node;

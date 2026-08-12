@@ -4,6 +4,7 @@
   const i18n = window.MBTICompassI18n;
   const engine = window.MBTITypingEngine;
   const contextApi = window.MBTICompassJourneyContext;
+  const journeyNavigation = window.MBTICompassJourneyNavigation;
   const dynamicsData = window.MBTICompassTypeDynamicsData;
   const appliedData = window.MBTICompassAppliedContentData;
   const telemetry = window.MBTICompassTelemetry;
@@ -23,7 +24,7 @@
 
   const heroRoot = document.querySelector("[data-apply-hero]");
   const contentRoot = document.querySelector("[data-apply-root]");
-  if (!i18n || !engine || !contextApi || !appliedData || !heroRoot || !contentRoot || typeof typingQuestions === "undefined" || typeof mbtiTypes === "undefined") return;
+  if (!i18n || !engine || !contextApi || !journeyNavigation || !appliedData || !heroRoot || !contentRoot || typeof typingQuestions === "undefined" || typeof mbtiTypes === "undefined") return;
 
   const MODES = Object.freeze({
     GENERIC: "generic",
@@ -102,29 +103,12 @@
     section.setAttribute("aria-labelledby", "apply-steps-title");
     const heading = element("h2", "", t("applied.steps.title"));
     heading.id = "apply-steps-title";
-    const previousStatus = assessment ? "reviewed" : "explore";
-    const reviewStatus = reviewedType ? "reviewed" : (assessment ? "available" : "explore");
-    const steps = [
-      ["discover", previousStatus],
-      ["review", reviewStatus],
-      ["preferences", assessment ? "available" : "explore"],
-      ["dynamics", assessment ? "available" : "explore"],
-      ["apply", "current"],
-      ["compare", "next"]
-    ];
-    const list = element("ol", "journey-stepper apply-stepper");
-    steps.forEach(([key, status], index) => {
-      const item = element("li", `journey-stepper-item journey-step-${status}`);
-      const number = element("span", "journey-stepper-number", String(index + 1).padStart(2, "0"));
-      number.setAttribute("aria-hidden", "true");
-      const copy = element("div", "journey-stepper-copy");
-      copy.append(
-        element("strong", "", t(`journey.steps.${key}.title`)),
-        element("span", "", t(`journey.steps.${key}.description`)),
-        element("small", "journey-stepper-status", t(`applied.steps.status.${status}`))
-      );
-      item.append(number, copy);
-      list.append(item);
+    const list = journeyNavigation.buildStepper({
+      currentStage: "apply",
+      hasAssessment: Boolean(assessment),
+      reviewStatus: journeyContext?.bestFitReview.status,
+      selectedType: reviewedType,
+      className: "journey-stepper apply-stepper"
     });
     section.append(heading, list);
     return section;

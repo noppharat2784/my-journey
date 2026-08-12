@@ -4,10 +4,11 @@
   const i18n = window.MBTICompassI18n;
   const engine = window.MBTITypingEngine;
   const contextApi = window.MBTICompassJourneyContext;
+  const journeyNavigation = window.MBTICompassJourneyNavigation;
   const telemetry = window.MBTICompassTelemetry;
   const heroRoot = document.querySelector("[data-journey-hero]");
   const contentRoot = document.querySelector("[data-journey-root]");
-  if (!i18n || !engine || !contextApi || !heroRoot || !contentRoot || typeof typingQuestions === "undefined" || typeof mbtiTypes === "undefined") return;
+  if (!i18n || !engine || !contextApi || !journeyNavigation || !heroRoot || !contentRoot || typeof typingQuestions === "undefined" || typeof mbtiTypes === "undefined") return;
 
   const MODES = Object.freeze({ GENERIC: "generic", PREFERENCE: "preference-exploration", PERSONALIZED: "personalized" });
   const viewedDimensions = new Set();
@@ -64,35 +65,11 @@
     section.setAttribute("aria-labelledby", "journey-steps-title");
     const heading = element("h2", "", t("journey.steps.title"));
     heading.id = "journey-steps-title";
-    const list = element("ol", "journey-stepper");
-    const reviewStatus = selectedType ? "completed" : "reviewing";
-    const steps = [
-      ["discover", "completed"],
-      ["review", reviewStatus],
-      ["preferences", "current"],
-      ["dynamics", "next"],
-      ["apply", "future"],
-      ["compare", "future"]
-    ];
-    steps.forEach(([key, status], index) => {
-      const item = element("li", `journey-stepper-item journey-step-${status}`);
-      const number = element("span", "journey-stepper-number", String(index + 1).padStart(2, "0"));
-      number.setAttribute("aria-hidden", "true");
-      const copy = element("div", "journey-stepper-copy");
-      copy.append(
-        element("strong", "", t(`journey.steps.${key}.title`)),
-        element("span", "", t(`journey.steps.${key}.description`)),
-        element("small", "journey-stepper-status", t(`journey.steps.status.${status}`))
-      );
-      if (key === "compare") {
-        const link = element("a", "journey-stepper-link");
-        link.href = "reflect.html";
-        link.append(copy);
-        item.append(number, link);
-      } else {
-        item.append(number, copy);
-      }
-      list.append(item);
+    const list = journeyNavigation.buildStepper({
+      currentStage: "preferences",
+      hasAssessment: Boolean(assessment),
+      reviewStatus: context?.bestFitReview.status,
+      selectedType
     });
     section.append(heading, list);
     return section;
@@ -229,6 +206,7 @@
 
   function buildPreferences() {
     const section = element("section", "journey-section journey-preferences");
+    section.id = "preferences";
     section.setAttribute("aria-labelledby", "journey-preferences-title");
     const heading = element("h2", "", t("journey.preferences.title"));
     heading.id = "journey-preferences-title";
@@ -271,6 +249,9 @@
     renderHero();
     if (mode === MODES.GENERIC) contentRoot.replaceChildren(buildGeneric());
     else contentRoot.replaceChildren(buildStepper(), buildPreferences(), buildNextStep());
+    if (window.location.hash === "#preferences") {
+      window.requestAnimationFrame(() => document.getElementById("preferences")?.scrollIntoView({ block: "start" }));
+    }
   }
 
   render();

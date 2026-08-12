@@ -5,9 +5,10 @@
   const engine = window.MBTITypingEngine;
   const typingDraft = window.MBTICompassTypingDraft;
   const journeyContext = window.MBTICompassJourneyContext;
+  const journeyNavigation = window.MBTICompassJourneyNavigation;
   const telemetry = window.MBTICompassTelemetry;
   const root = document.querySelector("[data-typing-root]");
-  if (!root || !i18n || !engine || !Array.isArray(typingQuestions)) return;
+  if (!root || !i18n || !engine || !journeyNavigation || !Array.isArray(typingQuestions)) return;
 
   const questionMap = engine.getQuestionMap(typingQuestions);
   const initialIds = engine.getInitialQuestionIds(typingQuestions);
@@ -24,6 +25,7 @@
   const BEST_FIT_STATUSES = Object.freeze({ NOT_REVIEWED: "not-reviewed", SELECTED: "selected", DEFERRED: "deferred" });
   const BEST_FIT_SOURCE = "user-selection";
   const DRAFT_PHASES = Object.freeze({ INITIAL: "initial-exploration", RETAKE: "retake" });
+  const MAX_ACTIVE_PATH = 24;
 
   function createInitialBestFitReview() {
     return { status: BEST_FIT_STATUSES.NOT_REVIEWED, selectedType: null, source: null, candidateOrigin: null };
@@ -281,6 +283,7 @@
     const kicker = element("span", "section-kicker", i18n.t("typing.intro.kicker"));
     const title = element("h2", "", i18n.t("typing.intro.title"));
     const text = element("p", "typing-intro-copy", i18n.t("typing.intro.text"));
+    const adaptiveNote = element("p", "typing-intro-adaptive", i18n.t("typing.intro.adaptiveNote"));
     const note = buildInfoNote("typing.intro.bankNote");
     const start = element("button", "btn-primary-brand typing-start", i18n.t("typing.intro.start"));
     start.type = "button";
@@ -288,38 +291,25 @@
     arrow.setAttribute("aria-hidden", "true");
     start.append(" ", arrow);
     start.addEventListener("click", beginNewExploration);
-    panel.append(icon, kicker, title, text, note, start);
+    panel.append(icon, kicker, title, text, adaptiveNote, note, start);
     root.replaceChildren(panel);
   }
 
-  function getProgress(question, sequence) {
-    if (question.stage === "initial") {
-      const index = initialIds.indexOf(question.id);
-      return { label: i18n.t("typing.progress.initial"), ratio: Math.max(1, index + 1) / initialIds.length };
-    }
-    const followUps = sequence.filter((id) => questionMap.get(id)?.stage !== "initial");
-    const index = followUps.indexOf(question.id);
-    return { label: i18n.t("typing.progress.adaptive"), ratio: followUps.length ? Math.max(1, index + 1) / followUps.length : 0 };
-  }
-
-  function buildProgress(question, sequence) {
-    const progressData = getProgress(question, sequence);
+  function buildProgress(question, sequence, complete = false) {
+    const answeredActiveQuestions = sequence.filter((id) => Object.prototype.hasOwnProperty.call(state.responses, id)).length;
+    const percentage = complete ? 100 : Math.min(99, Math.round(answeredActiveQuestions / MAX_ACTIVE_PATH * 100));
+    const position = question ? Math.max(1, sequence.indexOf(question.id) + 1) : null;
     const progress = element("div", "typing-progress");
     const labels = element("div", "typing-progress-labels");
-    const phaseText = question.stage === "initial"
-      ? i18n.t("typing.phase.initialShort")
-      : i18n.t("typing.phase.adaptiveShort");
-    labels.append(element("strong", "", phaseText), element("span", "", progressData.label));
-    const track = element("div", "typing-progress-track");
-    track.setAttribute("role", "progressbar");
-    track.setAttribute("aria-valuemin", "0");
-    track.setAttribute("aria-valuemax", "100");
-    track.setAttribute("aria-valuenow", String(Math.round(progressData.ratio * 100)));
-    const fill = element("span", "typing-progress-fill");
-    const progressSteps = Math.round(progressData.ratio * 8);
-    fill.dataset.progressStep = String(progressSteps);
-    track.append(fill);
-    progress.append(labels, track);
+    labels.append(
+      element("strong", "", question ? i18n.t("typing.question.number", { number: position }) : i18n.t("typing.progress.complete")),
+      element("span", "", `${i18n.t("typing.progress.label")} ${percentage}%`)
+    );
+    const meter = element("progress", "typing-progress-meter");
+    meter.max = 100;
+    meter.value = percentage;
+    meter.setAttribute("aria-label", `${i18n.t("typing.progress.label")} ${percentage}%`);
+    progress.append(labels, meter);
     return progress;
   }
 
@@ -534,8 +524,6 @@
     const actions = element("div", "best-fit-candidate-actions");
     const link = element("a", "candidate-type-link", i18n.t("typing.bestFit.explore", { type: code }));
     link.href = `type-detail.html?type=${encodeURIComponent(code)}`;
-    link.target = "_blank";
-    link.rel = "noopener";
     const icon = element("i", "bi bi-arrow-right");
     icon.setAttribute("aria-hidden", "true");
     link.append(" ", icon);
@@ -648,19 +636,24 @@
     const identity = element("div", "best-fit-selected-identity");
     identity.append(element("strong", "best-fit-selected-code", code), element("span", "", type ? local(type.title) : ""));
     panel.append(element("h3", "", i18n.t("typing.bestFit.selected.title")), identity, element("p", "", i18n.t("typing.bestFit.selected.description", { type: code })));
-    const actions = element("div", "typing-result-actions");
-    const explore = element("a", "btn-primary-brand", i18n.t("typing.bestFit.selected.explore", { type: code }));
-    explore.href = `type-detail.html?type=${encodeURIComponent(code)}`;
-    explore.target = "_blank";
-    explore.rel = "noopener";
-    const journey = element("a", "btn-secondary-brand", i18n.t("typing.bestFit.selected.journey"));
-    journey.href = "journey.html";
+    const nextStep = element("section", "best-fit-next-step");
+    nextStep.append(
+      element("span", "section-kicker", i18n.t("typing.bestFit.selected.nextKicker")),
+      element("h4", "", i18n.t("typing.bestFit.selected.nextTitle")),
+      element("p", "", i18n.t("typing.bestFit.selected.nextDescription"))
+    );
+    const actions = element("div", "typing-result-actions best-fit-next-actions");
+    const journey = element("a", "btn-primary-brand", i18n.t("typing.bestFit.selected.journey"));
+    journey.href = "journey.html#preferences";
     journey.addEventListener("click", saveJourneyContext);
+    const explore = element("a", "btn-secondary-brand", i18n.t("typing.bestFit.selected.explore", { type: code }));
+    explore.href = `type-detail.html?type=${encodeURIComponent(code)}`;
+    actions.append(journey, explore);
+    nextStep.append(actions);
     const change = element("button", "best-fit-change", i18n.t("typing.bestFit.selected.change"));
     change.type = "button";
     change.addEventListener("click", changeBestFit);
-    actions.append(explore, journey, change);
-    panel.append(actions);
+    panel.append(nextStep, change);
     section.append(panel);
   }
 
@@ -748,8 +741,6 @@
           const actions = element("div", "best-fit-matrix-actions");
           const explore = element("a", "candidate-type-link", i18n.t("typing.bestFit.explore", { type: code }));
           explore.href = `type-detail.html?type=${encodeURIComponent(code)}`;
-          explore.target = "_blank";
-          explore.rel = "noopener";
           const choose = element("button", "best-fit-choice", i18n.t("typing.bestFit.choose", { type: code }));
           choose.type = "button";
           choose.addEventListener("click", () => selectBestFit(code, "set", assessment));
@@ -829,22 +820,12 @@
     const section = element("section", "typing-result-section type-journey");
     section.id = "type-journey";
     section.append(element("span", "section-kicker", i18n.t("typing.journey.kicker")), element("h2", "", i18n.t("typing.journey.title")));
-    const list = element("ol", "type-journey-list");
-    [
-      ["typing.journey.discover", "typing.journey.completed", "completed", "bi-check-circle"],
-      ["typing.journey.preferences", "typing.journey.current", "current", "bi-compass"],
-      ["typing.journey.functions", "typing.journey.coming", "coming", "bi-clock"],
-      ["typing.journey.explore", "", "planned", "bi-book"],
-      ["typing.journey.compare", "", "planned", "bi-arrow-left-right"]
-    ].forEach(([labelKey, statusKey, statusClass, iconName], index) => {
-      const item = element("li", `journey-step journey-${statusClass}`);
-      const icon = element("span", "journey-step-icon");
-      icon.innerHTML = `<i class="bi ${iconName}" aria-hidden="true"></i>`;
-      const copy = element("div", "journey-step-copy");
-      copy.append(element("span", "journey-step-number", String(index + 1).padStart(2, "0")), element("strong", "", i18n.t(labelKey)));
-      if (statusKey) copy.append(element("small", "", i18n.t(statusKey)));
-      item.append(icon, copy);
-      list.append(item);
+    const list = journeyNavigation.buildStepper({
+      currentStage: "review",
+      hasAssessment: true,
+      reviewStatus: state.bestFitReview.status,
+      selectedType: state.bestFitReview.selectedType,
+      className: "journey-stepper typing-journey-stepper"
     });
     section.append(list);
     return section;
@@ -873,6 +854,7 @@
     const titleKey = isPatternOnly ? "typing.result.patternTitle" : (hasPrimaryCandidate ? "typing.result.clearTitle" : "typing.result.uncertainTitle");
     const textKey = isPatternOnly ? "typing.result.patternText" : (assessment.resultMode === engine.RESULT_MODES.PRIMARY_WITH_ALTERNATIVES ? "typing.result.primaryText" : (hasPrimaryCandidate ? "typing.result.clearText" : "typing.result.uncertainText"));
     const bestFit = assessment.primaryCandidate;
+    hero.append(buildProgress(null, activeIds(), true));
     hero.append(element("span", "section-kicker", i18n.t(kickerKey)), element("h2", "", i18n.t(titleKey)));
     if (hasPrimaryCandidate) hero.append(element("strong", "typing-best-fit-code", bestFit));
     hero.append(element("p", "", i18n.t(textKey, { type: bestFit })));
@@ -903,6 +885,9 @@
     footerActions.append(back, startOver);
     result.append(footerActions);
     root.replaceChildren(result);
+    if (window.location.hash === "#best-fit-review") {
+      window.requestAnimationFrame(() => document.getElementById("best-fit-review")?.scrollIntoView({ block: "start" }));
+    }
   }
 
   function render() {
