@@ -401,7 +401,7 @@
     const heading = element("h2", "", t("applied.method.title"));
     heading.id = "apply-methodology-title";
     const link = element("a", "btn-secondary-brand", t("applied.method.sources"));
-    link.href = "index.html#sources";
+    link.href = "about.html#sources";
     aside.append(heading, element("p", "", t("applied.method.description")), link);
     return aside;
   }

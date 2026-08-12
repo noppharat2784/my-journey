@@ -3,6 +3,7 @@
 
   const i18n = window.MBTICompassI18n;
   const engine = window.MBTITypingEngine;
+  const typingDraft = window.MBTICompassTypingDraft;
   const journeyContext = window.MBTICompassJourneyContext;
   const telemetry = window.MBTICompassTelemetry;
   const root = document.querySelector("[data-typing-root]");
@@ -22,6 +23,7 @@
   ]);
   const BEST_FIT_STATUSES = Object.freeze({ NOT_REVIEWED: "not-reviewed", SELECTED: "selected", DEFERRED: "deferred" });
   const BEST_FIT_SOURCE = "user-selection";
+  const DRAFT_PHASES = Object.freeze({ INITIAL: "initial-exploration", RETAKE: "retake" });
 
   function createInitialBestFitReview() {
     return { status: BEST_FIT_STATUSES.NOT_REVIEWED, selectedType: null, source: null, candidateOrigin: null };
@@ -34,6 +36,10 @@
     bestFitReview: createInitialBestFitReview(),
     reviewInvalidated: false
   };
+  let completedContext = null;
+  let pendingDraft = null;
+  let activeDraftPhase = null;
+  let restartReturnState = null;
   const telemetryState = {
     discoveryStarted: false,
     initialCompleted: false,
@@ -42,7 +48,30 @@
   };
 
   function saveJourneyContext() {
-    journeyContext?.save(state.responses, state.bestFitReview);
+    if (state.view !== "result") return false;
+    const saved = Boolean(journeyContext?.save(state.responses, state.bestFitReview));
+    if (saved) completedContext = journeyContext.load();
+    return saved;
+  }
+
+  function saveTypingDraft(questionId = state.currentQuestionId) {
+    if (state.view !== "question" || !questionId || !activeDraftPhase) return false;
+    const saved = Boolean(typingDraft?.save(state.responses, questionId, activeDraftPhase));
+    if (saved) pendingDraft = typingDraft.load();
+    return saved;
+  }
+
+  function clearTypingDraft() {
+    typingDraft?.clear();
+    pendingDraft = null;
+    activeDraftPhase = null;
+  }
+
+  function resetTelemetryState() {
+    telemetryState.discoveryStarted = false;
+    telemetryState.initialCompleted = false;
+    telemetryState.adaptiveStarted = false;
+    telemetryState.completionSignature = null;
   }
 
   function track(eventName, properties = {}) {
@@ -86,7 +115,7 @@
   function finalizeCompletedAssessment() {
     if (state.view !== "result") return;
     const assessment = engine.buildAssessment(typingQuestions, state.responses);
-    saveJourneyContext();
+    if (saveJourneyContext()) clearTypingDraft();
     const completionSignature = JSON.stringify({ responses: state.responses, resultMode: assessment.resultMode });
     if (telemetryState.completionSignature === completionSignature) return;
     telemetryState.completionSignature = completionSignature;
@@ -113,6 +142,24 @@
     return engine.getActiveQuestionIds(typingQuestions, state.responses);
   }
 
+  function pruneResponsesToActivePrefix() {
+    let sequence = activeIds();
+    const activeSet = new Set(sequence);
+    Object.keys(state.responses).forEach((id) => {
+      const question = questionMap.get(id);
+      if (question && question.stage !== "initial" && !activeSet.has(id)) delete state.responses[id];
+    });
+    sequence = activeIds();
+    const firstGap = sequence.findIndex((id) => !Object.prototype.hasOwnProperty.call(state.responses, id));
+    if (firstGap >= 0) {
+      sequence.slice(firstGap + 1).forEach((id) => {
+        if (questionMap.get(id)?.stage !== "initial") delete state.responses[id];
+      });
+      sequence = activeIds();
+    }
+    return sequence;
+  }
+
   function buildInfoNote(textKey, className = "typing-info-note") {
     const note = element("p", className);
     const icon = element("i", "bi bi-info-circle");
@@ -122,14 +169,109 @@
     return note;
   }
 
-  function startDiscovery() {
+  function beginNewExploration() {
     if (!telemetryState.discoveryStarted) {
       telemetryState.discoveryStarted = true;
       track("discovery_started");
     }
+    state.responses = Object.create(null);
+    state.bestFitReview = createInitialBestFitReview();
+    state.reviewInvalidated = false;
     state.view = "question";
     state.currentQuestionId = initialIds[0];
+    activeDraftPhase = completedContext ? DRAFT_PHASES.RETAKE : DRAFT_PHASES.INITIAL;
+    saveTypingDraft();
     render();
+  }
+
+  function applyDraft(draft) {
+    state.responses = Object.assign(Object.create(null), draft.responses);
+    state.currentQuestionId = draft.currentQuestionId;
+    state.view = "question";
+    const resumesCompletedEdit = Boolean(completedContext)
+      && Object.keys(completedContext.responses).length === Object.keys(draft.responses).length
+      && Object.entries(completedContext.responses).every(([questionId, response]) => draft.responses[questionId] === response);
+    state.bestFitReview = resumesCompletedEdit
+      ? { ...completedContext.bestFitReview }
+      : createInitialBestFitReview();
+    state.reviewInvalidated = false;
+    activeDraftPhase = draft.phase;
+    pendingDraft = draft;
+    telemetryState.discoveryStarted = true;
+    trackAssessmentTransitions();
+    render();
+  }
+
+  function continueDraft() {
+    if (!pendingDraft) return;
+    applyDraft(pendingDraft);
+  }
+
+  function requestRestart(returnView = state.view) {
+    restartReturnState = {
+      view: returnView,
+      currentQuestionId: state.currentQuestionId
+    };
+    state.view = "restart-confirm";
+    render();
+  }
+
+  function cancelRestart() {
+    if (!restartReturnState) return;
+    state.view = restartReturnState.view;
+    state.currentQuestionId = restartReturnState.currentQuestionId;
+    restartReturnState = null;
+    render();
+  }
+
+  function confirmRestart() {
+    clearTypingDraft();
+    restartReturnState = null;
+    resetTelemetryState();
+    beginNewExploration();
+  }
+
+  function renderResume() {
+    const panel = element("article", "typing-resume-card");
+    const icon = element("span", "typing-intro-icon");
+    icon.innerHTML = '<i class="bi bi-arrow-repeat" aria-hidden="true"></i>';
+    const kicker = element("span", "section-kicker", i18n.t("typing.resume.kicker"));
+    const title = element("h2", "", i18n.t("typing.resume.title"));
+    const text = element("p", "typing-intro-copy", i18n.t("typing.resume.description"));
+    const progress = element("p", "typing-resume-progress", i18n.t("typing.resume.progress", { count: Object.keys(pendingDraft?.responses || {}).length }));
+    const actions = element("div", "typing-resume-actions");
+    const resume = element("button", "btn-primary-brand", i18n.t("typing.resume.continue"));
+    resume.type = "button";
+    resume.addEventListener("click", continueDraft);
+    const startOver = element("button", "btn-secondary-brand", i18n.t("typing.resume.startOver"));
+    startOver.type = "button";
+    startOver.addEventListener("click", () => requestRestart("resume"));
+    actions.append(resume, startOver);
+    panel.append(icon, kicker, title, text, progress, actions);
+    root.replaceChildren(panel);
+  }
+
+  function renderRestartConfirmation() {
+    const panel = element("article", "typing-restart-confirmation");
+    panel.setAttribute("role", "alertdialog");
+    panel.setAttribute("aria-labelledby", "typing-restart-title");
+    panel.setAttribute("aria-describedby", "typing-restart-description");
+    const icon = element("span", "typing-intro-icon");
+    icon.innerHTML = '<i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>';
+    const title = element("h2", "", i18n.t("typing.restartConfirm.title"));
+    title.id = "typing-restart-title";
+    const description = element("p", "typing-intro-copy", i18n.t("typing.restartConfirm.description"));
+    description.id = "typing-restart-description";
+    const actions = element("div", "typing-resume-actions");
+    const cancel = element("button", "btn-secondary-brand", i18n.t("typing.restartConfirm.cancel"));
+    cancel.type = "button";
+    cancel.addEventListener("click", cancelRestart);
+    const confirm = element("button", "btn-primary-brand", i18n.t("typing.restartConfirm.confirm"));
+    confirm.type = "button";
+    confirm.addEventListener("click", confirmRestart);
+    actions.append(cancel, confirm);
+    panel.append(icon, title, description, actions);
+    root.replaceChildren(panel);
   }
 
   function renderIntro() {
@@ -145,7 +287,7 @@
     const arrow = element("i", "bi bi-arrow-right");
     arrow.setAttribute("aria-hidden", "true");
     start.append(" ", arrow);
-    start.addEventListener("click", startDiscovery);
+    start.addEventListener("click", beginNewExploration);
     panel.append(icon, kicker, title, text, note, start);
     root.replaceChildren(panel);
   }
@@ -190,13 +332,7 @@
       track("best_fit_invalidated", { reason: "response_changed" });
     }
     state.responses[state.currentQuestionId] = value;
-    let sequence = activeIds();
-    const activeSet = new Set(sequence);
-    Object.keys(state.responses).forEach((id) => {
-      const question = questionMap.get(id);
-      if (question && question.stage !== "initial" && !activeSet.has(id)) delete state.responses[id];
-    });
-    sequence = activeIds();
+    const sequence = pruneResponsesToActivePrefix();
     const index = sequence.indexOf(state.currentQuestionId);
     if (index >= 0 && index < sequence.length - 1) {
       state.currentQuestionId = sequence[index + 1];
@@ -214,7 +350,7 @@
     }
     trackAssessmentTransitions();
     finalizeCompletedAssessment();
-    if (responseChanged && state.view !== "result") saveJourneyContext();
+    if (state.view === "question") saveTypingDraft();
     render();
   }
 
@@ -223,15 +359,23 @@
     if (state.view === "result") {
       state.view = "question";
       state.currentQuestionId = sequence[sequence.length - 1] || initialIds[0];
+      activeDraftPhase = completedContext ? DRAFT_PHASES.RETAKE : DRAFT_PHASES.INITIAL;
+      saveTypingDraft();
       render();
       return;
     }
     const index = sequence.indexOf(state.currentQuestionId);
     if (index <= 0) {
-      state.view = "intro";
+      const firstQuestionId = state.currentQuestionId || initialIds[0];
+      state.view = "resume";
       state.currentQuestionId = null;
+      if (activeDraftPhase) {
+        typingDraft?.save(state.responses, firstQuestionId, activeDraftPhase);
+        pendingDraft = typingDraft?.load() || pendingDraft;
+      }
     } else {
       state.currentQuestionId = sequence[index - 1];
+      saveTypingDraft();
     }
     render();
   }
@@ -289,7 +433,10 @@
     backIcon.setAttribute("aria-hidden", "true");
     back.prepend(backIcon, " ");
     back.addEventListener("click", goBack);
-    actions.append(back);
+    const restart = element("button", "typing-restart", i18n.t("typing.resume.startOver"));
+    restart.type = "button";
+    restart.addEventListener("click", () => requestRestart("question"));
+    actions.append(back, restart);
     card.append(phase, questionBlock, options, scaleFieldset);
     if (dimensionInstruction) card.append(dimensionInstruction);
     card.append(actions);
@@ -658,6 +805,26 @@
     return section;
   }
 
+  function buildRetakeDraftNotice() {
+    if (!pendingDraft || pendingDraft.phase !== DRAFT_PHASES.RETAKE) return null;
+    const notice = element("aside", "typing-retake-notice");
+    notice.setAttribute("aria-labelledby", "typing-retake-title");
+    const copy = element("div");
+    const title = element("h2", "", i18n.t("typing.retake.title"));
+    title.id = "typing-retake-title";
+    copy.append(title, element("p", "", i18n.t("typing.retake.description", { count: Object.keys(pendingDraft.responses).length })));
+    const actions = element("div", "typing-resume-actions");
+    const resume = element("button", "btn-primary-brand", i18n.t("typing.resume.continue"));
+    resume.type = "button";
+    resume.addEventListener("click", continueDraft);
+    const restartDraft = element("button", "btn-secondary-brand", i18n.t("typing.resume.startOver"));
+    restartDraft.type = "button";
+    restartDraft.addEventListener("click", () => requestRestart("result"));
+    actions.append(resume, restartDraft);
+    notice.append(copy, actions);
+    return notice;
+  }
+
   function buildJourney() {
     const section = element("section", "typing-result-section type-journey");
     section.id = "type-journey";
@@ -681,20 +848,6 @@
     });
     section.append(list);
     return section;
-  }
-
-  function restart() {
-    state.view = "intro";
-    state.currentQuestionId = null;
-    state.responses = Object.create(null);
-    state.bestFitReview = createInitialBestFitReview();
-    state.reviewInvalidated = false;
-    journeyContext?.clear();
-    telemetryState.discoveryStarted = false;
-    telemetryState.initialCompleted = false;
-    telemetryState.adaptiveStarted = false;
-    telemetryState.completionSignature = null;
-    render();
   }
 
   function renderResult() {
@@ -728,6 +881,8 @@
       uncertainty.append(element("strong", "", i18n.t("typing.result.uncertaintyTitle")), element("span", "", assessment.uncertainDimensions.map((dimension) => dimension.split("").join(" ↔ ")).join(" · ")));
       hero.append(uncertainty);
     }
+    const retakeNotice = buildRetakeDraftNotice();
+    if (retakeNotice) result.append(retakeNotice);
     result.append(hero, buildPreferenceResults(assessment), buildBestFitReview(assessment), buildJourney());
 
     const method = element("aside", "typing-method-note");
@@ -742,9 +897,9 @@
     const back = element("button", "typing-back", i18n.t("typing.back"));
     back.type = "button";
     back.addEventListener("click", goBack);
-    const startOver = element("button", "typing-restart", i18n.t("typing.restart"));
+    const startOver = element("button", "typing-restart", i18n.t("typing.retake.startNew"));
     startOver.type = "button";
-    startOver.addEventListener("click", restart);
+    startOver.addEventListener("click", beginNewExploration);
     footerActions.append(back, startOver);
     result.append(footerActions);
     root.replaceChildren(result);
@@ -753,8 +908,34 @@
   function render() {
     root.dataset.typingView = state.view;
     if (state.view === "intro") renderIntro();
+    else if (state.view === "resume") renderResume();
+    else if (state.view === "restart-confirm") renderRestartConfirmation();
     else if (state.view === "question") renderQuestion();
     else renderResult();
+  }
+
+  function initializeState() {
+    completedContext = journeyContext?.load() || null;
+    pendingDraft = typingDraft?.load() || null;
+
+    if (completedContext) {
+      state.view = "result";
+      state.currentQuestionId = null;
+      state.responses = Object.assign(Object.create(null), completedContext.responses);
+      state.bestFitReview = { ...completedContext.bestFitReview };
+      if (pendingDraft?.phase !== DRAFT_PHASES.RETAKE) clearTypingDraft();
+      return;
+    }
+
+    if (pendingDraft) {
+      state.view = "resume";
+      state.currentQuestionId = null;
+      state.responses = Object.create(null);
+      state.bestFitReview = createInitialBestFitReview();
+      return;
+    }
+
+    state.view = "intro";
   }
 
   window.addEventListener("languagechange", render);
@@ -764,8 +945,12 @@
       currentQuestionId: state.currentQuestionId,
       responses: Object.freeze({ ...state.responses }),
       bestFitReview: Object.freeze({ ...state.bestFitReview }),
-      reviewInvalidated: state.reviewInvalidated
+      reviewInvalidated: state.reviewInvalidated,
+      draftPhase: activeDraftPhase,
+      hasPendingDraft: Boolean(pendingDraft),
+      hasCompletedContext: Boolean(completedContext)
     })
   });
+  initializeState();
   render();
 })();

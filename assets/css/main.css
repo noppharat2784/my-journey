@@ -770,6 +770,113 @@
   }
 }
 
+/*--------------------------------------------------------------
+# Guided Discovery persistence and resume
+--------------------------------------------------------------*/
+.typing-resume-card,
+.typing-restart-confirmation {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px;
+  border: 1px solid #e3dcea;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(47, 32, 78, 0.08);
+  text-align: center;
+}
+
+.typing-resume-card h2,
+.typing-restart-confirmation h2 {
+  margin: 0 0 16px;
+  color: var(--heading-color);
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+}
+
+.typing-resume-progress {
+  display: inline-flex;
+  margin: 0 0 24px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-color), transparent 91%);
+  color: var(--accent-color);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.typing-resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.typing-retake-notice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  margin: 30px 48px 0;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 78%);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--accent-color), transparent 94%);
+}
+
+.typing-retake-notice h2 {
+  margin: 0 0 6px;
+  color: var(--heading-color);
+  font-size: 19px;
+}
+
+.typing-retake-notice p {
+  margin: 0;
+  color: #625a6b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 767px) {
+  .typing-resume-card,
+  .typing-restart-confirmation {
+    padding: 28px 24px;
+    border-radius: 19px;
+  }
+
+  .typing-retake-notice {
+    grid-template-columns: 1fr;
+    margin: 24px 24px 0;
+  }
+
+  .typing-retake-notice .typing-resume-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 575px) {
+  .typing-resume-card,
+  .typing-restart-confirmation {
+    padding: 24px 18px;
+  }
+
+  .typing-resume-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .typing-resume-actions > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .typing-retake-notice {
+    margin: 20px 18px 0;
+    padding: 20px 18px;
+  }
+}
+
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
 :root {
   --background-color: #ffffff; /* Background color for the entire website, including individual sections */
@@ -6576,12 +6683,13 @@ html {
 
   .mbti-page .mbti-hero {
     min-height: auto;
-    padding: 94px 0 68px;
-    background-position: 70% center;
+    padding: clamp(190px, 58vw, 250px) 0 62px;
+    background-position: center top;
+    background-size: 100% auto;
   }
 
   .mbti-page .mbti-hero::before {
-    background: linear-gradient(90deg, rgba(252, 250, 255, 0.96) 0%, rgba(250, 247, 255, 0.9) 62%, rgba(248, 244, 253, 0.66) 100%);
+    background: linear-gradient(180deg, rgba(252, 250, 255, 0.08) 0, rgba(252, 250, 255, 0.12) 35vw, rgba(245, 241, 247, 0.82) 52vw, #f5f1f7 62vw, #f5f1f7 100%);
   }
 
   .mbti-page .mbti-hero .hero-content {
@@ -10300,5 +10408,392 @@ html {
 @media (max-width: 767px) {
   .career-interests-page .section {
     padding: 64px 0;
+  }
+}
+
+/*--------------------------------------------------------------
+# About + Sources information architecture
+--------------------------------------------------------------*/
+.home-about-compact-card,
+.about-page-hero-inner,
+.about-prose-card,
+.about-cta-card {
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 84%);
+  border-radius: 26px;
+  background: var(--surface-color);
+  box-shadow: 0 18px 44px rgba(43, 35, 79, 0.08);
+}
+
+.home-about-compact-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: center;
+  padding: clamp(28px, 5vw, 52px);
+  background:
+    radial-gradient(circle at 90% 15%, rgba(109, 78, 180, 0.12), transparent 38%),
+    var(--surface-color);
+}
+
+.home-about-compact-card h2 {
+  max-width: 760px;
+  margin: 8px 0 14px;
+  color: var(--heading-color);
+}
+
+.home-about-compact-card p {
+  max-width: 760px;
+  margin: 0;
+  color: color-mix(in srgb, var(--default-color), transparent 15%);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
+
+.home-about-actions {
+  display: flex;
+  min-width: max-content;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-about-source-link {
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.home-about-source-link:hover {
+  color: color-mix(in srgb, var(--accent-color), #000 18%);
+}
+
+.about-page [id] {
+  scroll-margin-top: 104px;
+}
+
+.about-page-hero {
+  padding: 76px 0 52px;
+}
+
+.about-page-hero-inner {
+  padding: clamp(30px, 6vw, 72px);
+  text-align: center;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(109, 78, 180, 0.13), transparent 34%),
+    radial-gradient(circle at 88% 78%, rgba(92, 170, 140, 0.10), transparent 34%),
+    var(--surface-color);
+}
+
+.about-page-hero h1 {
+  margin: 10px 0 18px;
+  color: var(--heading-color);
+  font-size: clamp(2.35rem, 5vw, 4.4rem);
+  line-height: 1.08;
+}
+
+.about-page-hero-inner > p {
+  max-width: 820px;
+  margin: 0 auto;
+  color: color-mix(in srgb, var(--default-color), transparent 10%);
+  font-size: clamp(1.02rem, 1.8vw, 1.22rem);
+  line-height: 1.8;
+}
+
+.about-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.about-section-nav a {
+  padding: 9px 15px;
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 72%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-color), transparent 8%);
+  color: var(--heading-color);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.about-section-nav a:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.about-content-section h2,
+.about-transparency-section h2,
+.about-prose-card h2,
+.about-attribution h2,
+.about-cta h2 {
+  margin: 8px 0 18px;
+  color: var(--heading-color);
+}
+
+.about-content-section p,
+.about-transparency-section p,
+.about-prose-card p,
+.about-attribution p {
+  line-height: 1.8;
+}
+
+.about-quote-card,
+.about-transparency-card,
+.about-career-grid article,
+.about-area-card,
+.about-method-grid > div {
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent-color), transparent 84%);
+  border-radius: 20px;
+  background: var(--surface-color);
+  box-shadow: 0 14px 34px rgba(43, 35, 79, 0.06);
+}
+
+.about-quote-card {
+  padding: 30px;
+}
+
+.about-quote-card i {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--accent-color), transparent 88%);
+  color: var(--accent-color);
+  font-size: 1.45rem;
+}
+
+.about-quote-card p {
+  margin: 0;
+  color: var(--heading-color);
+  font-family: var(--heading-font);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.about-area-card {
+  position: relative;
+  padding: 30px;
+}
+
+.about-area-icon {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent-color), transparent 88%);
+  color: var(--accent-color);
+  font-size: 1.45rem;
+}
+
+.about-area-card h3,
+.about-method-grid h3,
+.about-transparency-card h3,
+.about-career-grid h3 {
+  color: var(--heading-color);
+  font-size: 1.12rem;
+}
+
+.about-area-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-area-links a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-color), transparent 93%);
+  color: var(--heading-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.about-area-links a:hover {
+  background: color-mix(in srgb, var(--accent-color), transparent 86%);
+  color: var(--accent-color);
+}
+
+.about-prose-card {
+  padding: clamp(28px, 5vw, 52px);
+}
+
+.about-method-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.about-method-grid > div {
+  padding: 22px;
+  box-shadow: none;
+}
+
+.about-method-grid i {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--accent-color);
+  font-size: 1.35rem;
+}
+
+.about-method-grid p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.about-transparency-card {
+  padding: 30px;
+}
+
+.about-transparency-card ul {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding-left: 1.25rem;
+}
+
+.about-boundary-note {
+  margin: 20px 0 0;
+  padding: 18px 20px;
+  border-left: 4px solid color-mix(in srgb, var(--accent-color), transparent 25%);
+  border-radius: 0 14px 14px 0;
+  background: color-mix(in srgb, var(--accent-color), transparent 94%);
+  color: color-mix(in srgb, var(--default-color), transparent 8%);
+}
+
+.about-career-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about-career-grid article {
+  padding: 24px;
+}
+
+.about-career-grid p {
+  margin: 0;
+}
+
+.about-page .reference-card h4,
+.about-page .reference-doi,
+.about-page .reference-link {
+  overflow-wrap: anywhere;
+}
+
+.about-page .reference-link-secondary {
+  margin-top: 10px;
+}
+
+.about-attribution-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.about-attribution-list p {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-color), transparent 95%);
+}
+
+.about-attribution-links,
+.about-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.about-attribution-links a {
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+.about-cta-card {
+  padding: clamp(30px, 6vw, 60px);
+}
+
+.about-cta-card > p {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.about-cta-actions {
+  justify-content: center;
+}
+
+@media (max-width: 1199px) {
+  .about-method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-page [id] {
+    scroll-margin-top: 86px;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-about-compact-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .home-about-actions {
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .home-about-actions .btn-primary-brand {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .home-about-source-link {
+    text-align: center;
+  }
+
+  .about-page-hero {
+    padding: 48px 0 32px;
+  }
+
+  .about-page-hero-inner,
+  .about-prose-card {
+    border-radius: 20px;
+  }
+
+  .about-section-nav {
+    justify-content: flex-start;
+  }
+
+  .about-area-links,
+  .about-method-grid,
+  .about-career-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-attribution-links,
+  .about-cta-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .about-cta-actions a {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
 }

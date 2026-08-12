@@ -7,6 +7,7 @@ const outputRoot = resolve(projectRoot, "dist");
 
 const productionRoutes = Object.freeze([
   "index.html",
+  "about.html",
   "typing.html",
   "journey.html",
   "dynamics.html",

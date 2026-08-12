@@ -141,7 +141,7 @@ Node.js is required. The current project declares no external package dependenci
 npm run build
 ```
 
-The build generates `dist/`, currently containing 12 HTML routes and 71 total files. These counts describe the current baseline and may change as the product evolves. Generated `dist/` content is intentionally excluded from Git.
+The build generates `dist/`, currently containing 13 HTML routes and 73 total files. These counts describe the current baseline and may change as the product evolves. Generated `dist/` content is intentionally excluded from Git.
 
 If PowerShell resolves `npm.ps1` but local execution policy blocks it, use the Windows command shim without weakening the execution policy:
 

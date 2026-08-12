@@ -484,7 +484,7 @@
     const heading = element("h2", "", t("reflect.method.title"));
     heading.id = "reflect-method-title";
     const sources = element("a", "btn-secondary-brand", t("reflect.actions.sources"));
-    sources.href = "index.html#sources";
+    sources.href = "about.html#sources";
     aside.append(heading, element("p", "", t("reflect.method.description")), sources);
     return aside;
   }
