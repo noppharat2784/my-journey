@@ -2,6 +2,12 @@
 
 My Journey is a bilingual self- and career-exploration web application. It combines personality exploration, structured career knowledge, and activity-based career interests while keeping each source of information as a separate perspective instead of collapsing them into a single career-fit score.
 
+## Live Demo
+
+My Journey is available at:
+
+https://my-journey.noppharat.workers.dev
+
 ## Current v1 status
 
 - Personality exploration
