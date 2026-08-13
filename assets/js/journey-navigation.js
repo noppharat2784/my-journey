@@ -6,8 +6,8 @@
 
   const STAGES = Object.freeze([
     Object.freeze({ key: "discover", href: () => "typing.html" }),
-    Object.freeze({ key: "review", href: () => "typing.html#best-fit-review", requiresAssessment: true }),
-    Object.freeze({ key: "preferences", href: () => "journey.html#preferences", requiresAssessment: true }),
+    Object.freeze({ key: "review", href: () => "typing.html#best-fit-review", requiresJourneyContext: true }),
+    Object.freeze({ key: "preferences", href: () => "journey.html#preferences", requiresJourneyContext: true }),
     Object.freeze({ key: "dynamics", href: (selectedType) => selectedType ? `dynamics.html?type=${encodeURIComponent(selectedType)}` : "dynamics.html" }),
     Object.freeze({ key: "apply", href: () => "apply.html" }),
     Object.freeze({ key: "compare", href: () => "reflect.html" })
@@ -22,7 +22,9 @@
 
   function buildStepper(options) {
     const currentStage = options?.currentStage;
-    const hasAssessment = Boolean(options?.hasAssessment);
+    const hasAssessment = Boolean(options?.hasCurrentAssessmentEvidence ?? options?.hasAssessment);
+    const hasReviewedBestFit = Boolean(options?.hasReviewedBestFit);
+    const hasJourneyContext = hasAssessment || hasReviewedBestFit;
     const reviewStatus = options?.reviewStatus || "not-reviewed";
     const selectedType = options?.selectedType || null;
     const list = element("ol", options?.className || "journey-stepper");
@@ -30,10 +32,10 @@
 
     STAGES.forEach((stage, index) => {
       const isCurrent = stage.key === currentStage;
-      const isAvailable = !stage.requiresAssessment || hasAssessment;
+      const isAvailable = !stage.requiresJourneyContext || hasJourneyContext;
       const isCompleted = !isCurrent && (
         (stage.key === "discover" && hasAssessment) ||
-        (stage.key === "review" && hasAssessment && ["selected", "deferred"].includes(reviewStatus))
+        (stage.key === "review" && hasJourneyContext && ["selected", "deferred"].includes(reviewStatus))
       );
       const status = isCurrent ? "current" : (isCompleted ? "completed" : (isAvailable ? "available" : "unavailable"));
       const item = element("li", `journey-stepper-item journey-step-${status}`);

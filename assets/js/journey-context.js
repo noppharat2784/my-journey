@@ -3,9 +3,11 @@
 
   const STORAGE_KEY = "mbtiCompassJourneyContextV1";
   const SCHEMA_VERSION = 1;
+  const QUESTION_BANK_VERSION = window.MBTICompassQuestionBank?.version;
   const RESPONSE_VALUES = Object.freeze([-2, -1, 0, 1, 2]);
   const STATUSES = Object.freeze(["not-reviewed", "selected", "deferred"]);
   const ORIGINS = Object.freeze(["single", "working", "alternative", "pair", "set"]);
+  const SOURCES = Object.freeze({ REVIEW: "user-selection", DIRECT: "direct-selection" });
 
   function hasExactKeys(value, keys) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -23,7 +25,7 @@
     return typeof code === "string" && typeof mbtiTypes !== "undefined" && Boolean(mbtiTypes[code]);
   }
 
-  function validateResponses(responses) {
+  function validateResponses(responses, allowEmpty = false) {
     const questionIds = getQuestionIds();
     if (!questionIds || !responses || typeof responses !== "object" || Array.isArray(responses)) return null;
     const validated = {};
@@ -31,6 +33,7 @@
       if (!questionIds.has(questionId) || !RESPONSE_VALUES.includes(value)) return null;
       validated[questionId] = value;
     }
+    if (allowEmpty && Object.keys(validated).length === 0) return validated;
     const initialIds = typingQuestions.filter((question) => question.stage === "initial").map((question) => question.id);
     if (!initialIds.every((questionId) => Object.prototype.hasOwnProperty.call(validated, questionId))) return null;
     if (window.MBTITypingEngine) {
@@ -47,7 +50,9 @@
     const candidateOrigin = review.candidateOrigin ?? null;
 
     if (review.status === "selected") {
-      if (!isValidType(selectedType) || source !== "user-selection" || !ORIGINS.includes(candidateOrigin)) return null;
+      const isReviewedCandidate = source === SOURCES.REVIEW && ORIGINS.includes(candidateOrigin);
+      const isDirectSelection = source === SOURCES.DIRECT && candidateOrigin === null;
+      if (!isValidType(selectedType) || (!isReviewedCandidate && !isDirectSelection)) return null;
     } else if (selectedType !== null || source !== null || candidateOrigin !== null) {
       return null;
     }
@@ -56,13 +61,24 @@
   }
 
   function validateContext(value) {
-    if (!hasExactKeys(value, ["schemaVersion", "savedAt", "responses", "bestFitReview"]) || value.schemaVersion !== SCHEMA_VERSION) return null;
+    const currentKeys = ["schemaVersion", "questionBankVersion", "savedAt", "responses", "bestFitReview"];
+    const legacyKeys = ["schemaVersion", "savedAt", "responses", "bestFitReview"];
+    const hasCurrentShape = hasExactKeys(value, currentKeys);
+    const hasLegacyShape = hasExactKeys(value, legacyKeys);
+    if ((!hasCurrentShape && !hasLegacyShape) || value.schemaVersion !== SCHEMA_VERSION) return null;
     if (typeof value.savedAt !== "string" || Number.isNaN(Date.parse(value.savedAt))) return null;
-    const responses = validateResponses(value.responses);
     const bestFitReview = validateBestFitReview(value.bestFitReview);
+    if (!bestFitReview) return null;
+    const directSelection = bestFitReview.source === SOURCES.DIRECT;
+    const responses = validateResponses(value.responses, directSelection);
     if (!responses || !bestFitReview) return null;
+    const hasEvidence = Object.keys(responses).length > 0;
     return Object.freeze({
       schemaVersion: SCHEMA_VERSION,
+      questionBankVersion: hasCurrentShape ? value.questionBankVersion : null,
+      isQuestionBankCurrent: Boolean(hasEvidence && QUESTION_BANK_VERSION && hasCurrentShape && value.questionBankVersion === QUESTION_BANK_VERSION),
+      hasCurrentAssessmentEvidence: Boolean(hasEvidence && QUESTION_BANK_VERSION && hasCurrentShape && value.questionBankVersion === QUESTION_BANK_VERSION),
+      hasReviewedBestFit: bestFitReview.status === "selected",
       savedAt: value.savedAt,
       responses: Object.freeze(responses),
       bestFitReview: Object.freeze(bestFitReview)
@@ -80,6 +96,7 @@
   function save(responses, bestFitReview) {
     const context = validateContext({
       schemaVersion: SCHEMA_VERSION,
+      questionBankVersion: QUESTION_BANK_VERSION,
       savedAt: new Date().toISOString(),
       responses,
       bestFitReview
@@ -89,11 +106,60 @@
       return false;
     }
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(context));
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: context.schemaVersion,
+        questionBankVersion: context.questionBankVersion,
+        savedAt: context.savedAt,
+        responses: context.responses,
+        bestFitReview: context.bestFitReview
+      }));
       return true;
     } catch (error) {
       return false;
     }
+  }
+
+  function persistContext(context) {
+    try {
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: context.schemaVersion,
+        questionBankVersion: context.questionBankVersion,
+        savedAt: context.savedAt,
+        responses: context.responses,
+        bestFitReview: context.bestFitReview
+      }));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function hasReviewedBestFit(context) {
+    return Boolean(context?.bestFitReview?.status === "selected" && isValidType(context.bestFitReview.selectedType));
+  }
+
+  function hasCurrentAssessmentEvidence(context) {
+    return Boolean(context?.hasCurrentAssessmentEvidence || context?.isQuestionBankCurrent);
+  }
+
+  function selectTypeDirectly(typeCode) {
+    const code = typeof typeCode === "string" ? typeCode.toUpperCase() : "";
+    if (!isValidType(code)) return false;
+    const existing = load();
+    if (existing?.bestFitReview?.status === "selected" && existing.bestFitReview.selectedType === code) return true;
+    const context = validateContext({
+      schemaVersion: SCHEMA_VERSION,
+      questionBankVersion: existing?.questionBankVersion ?? null,
+      savedAt: new Date().toISOString(),
+      responses: existing ? { ...existing.responses } : {},
+      bestFitReview: {
+        status: "selected",
+        selectedType: code,
+        source: SOURCES.DIRECT,
+        candidateOrigin: null
+      }
+    });
+    return Boolean(context && persistContext(context));
   }
 
   function load() {
@@ -115,8 +181,13 @@
 
   window.MBTICompassJourneyContext = Object.freeze({
     storageKey: STORAGE_KEY,
+    questionBankVersion: QUESTION_BANK_VERSION,
+    sources: SOURCES,
     save,
     load,
-    clear
+    clear,
+    hasReviewedBestFit,
+    hasCurrentAssessmentEvidence,
+    selectTypeDirectly
   });
 })();

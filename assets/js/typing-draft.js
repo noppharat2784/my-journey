@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = "mbtiCompassTypingDraftV1";
   const SCHEMA_VERSION = 1;
+  const QUESTION_BANK_VERSION = window.MBTICompassQuestionBank?.version;
   const RESPONSE_VALUES = Object.freeze([-2, -1, 0, 1, 2]);
   const PHASES = Object.freeze(["initial-exploration", "retake"]);
 
@@ -14,8 +15,9 @@
   }
 
   function validateDraft(value) {
-    if (!hasExactKeys(value, ["schemaVersion", "savedAt", "responses", "currentQuestionId", "phase"])) return null;
+    if (!hasExactKeys(value, ["schemaVersion", "questionBankVersion", "savedAt", "responses", "currentQuestionId", "phase"])) return null;
     if (value.schemaVersion !== SCHEMA_VERSION || typeof value.savedAt !== "string" || Number.isNaN(Date.parse(value.savedAt))) return null;
+    if (!QUESTION_BANK_VERSION || value.questionBankVersion !== QUESTION_BANK_VERSION) return null;
     if (!PHASES.includes(value.phase) || typeof value.currentQuestionId !== "string") return null;
     if (!value.responses || typeof value.responses !== "object" || Array.isArray(value.responses)) return null;
     if (typeof typingQuestions === "undefined" || !Array.isArray(typingQuestions) || !window.MBTITypingEngine) return null;
@@ -43,6 +45,7 @@
 
     return Object.freeze({
       schemaVersion: SCHEMA_VERSION,
+      questionBankVersion: QUESTION_BANK_VERSION,
       savedAt: value.savedAt,
       responses: Object.freeze(responses),
       currentQuestionId: value.currentQuestionId,
@@ -61,6 +64,7 @@
   function save(responses, currentQuestionId, phase) {
     const draft = validateDraft({
       schemaVersion: SCHEMA_VERSION,
+      questionBankVersion: QUESTION_BANK_VERSION,
       savedAt: new Date().toISOString(),
       responses,
       currentQuestionId,
@@ -91,6 +95,7 @@
   window.MBTICompassTypingDraft = Object.freeze({
     storageKey: STORAGE_KEY,
     schemaVersion: SCHEMA_VERSION,
+    questionBankVersion: QUESTION_BANK_VERSION,
     save,
     load,
     clear: removeStoredDraft

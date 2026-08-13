@@ -13,9 +13,12 @@
   const MODES = Object.freeze({ GENERIC: "generic", PREFERENCE: "preference-exploration", PERSONALIZED: "personalized" });
   const viewedDimensions = new Set();
   const context = contextApi.load();
-  const assessment = context ? engine.buildAssessment(typingQuestions, context.responses) : null;
+  const hasCurrentQuestionBank = contextApi.hasCurrentAssessmentEvidence(context);
+  const hasReviewedBestFit = contextApi.hasReviewedBestFit(context);
+  const isDirectSelection = context?.bestFitReview?.source === "direct-selection";
+  const assessment = hasCurrentQuestionBank ? engine.buildAssessment(typingQuestions, context.responses) : null;
   const selectedType = context?.bestFitReview.status === "selected" && mbtiTypes[context.bestFitReview.selectedType] ? context.bestFitReview.selectedType : null;
-  const mode = !context ? MODES.GENERIC : (selectedType ? MODES.PERSONALIZED : MODES.PREFERENCE);
+  const mode = selectedType ? MODES.PERSONALIZED : (assessment ? MODES.PREFERENCE : MODES.GENERIC);
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -67,11 +70,57 @@
     heading.id = "journey-steps-title";
     const list = journeyNavigation.buildStepper({
       currentStage: "preferences",
-      hasAssessment: Boolean(assessment),
+      hasCurrentAssessmentEvidence: hasCurrentQuestionBank,
+      hasReviewedBestFit,
       reviewStatus: context?.bestFitReview.status,
       selectedType
     });
     section.append(heading, list);
+    return section;
+  }
+
+  function buildBestFitSummary() {
+    if (!selectedType) return null;
+    const section = element("section", "journey-section journey-best-fit-summary");
+    section.setAttribute("aria-labelledby", "journey-best-fit-summary-title");
+    section.append(
+      element("span", "section-kicker", t("journey.bestFit.kicker")),
+      element("h2", "", t("journey.bestFit.title", { type: selectedType }))
+    );
+    section.querySelector("h2").id = "journey-best-fit-summary-title";
+    const change = element("a", "journey-change-type", t("journey.bestFit.change"));
+    change.href = "typing.html?mode=choose-type";
+    section.append(change);
+    return section;
+  }
+
+  function buildDirectEvidenceNotice() {
+    const section = element("section", "journey-section journey-empty-state journey-direct-evidence");
+    section.setAttribute("aria-labelledby", "journey-direct-evidence-title");
+    const heading = element("h2", "", t("journey.directEvidence.title"));
+    heading.id = "journey-direct-evidence-title";
+    section.append(heading, element("p", "", t("journey.directEvidence.description", { type: selectedType })));
+    const actions = element("div", "journey-actions");
+    const discovery = buildLink("typing.html", "btn-primary-brand", "journey.directEvidence.discovery");
+    const profile = element("a", "btn-secondary-brand", t("journey.directEvidence.profile", { type: selectedType }));
+    profile.href = `type-detail.html?type=${encodeURIComponent(selectedType)}`;
+    actions.append(discovery, profile);
+    section.append(actions);
+    return section;
+  }
+
+  function buildLegacyEvidenceNotice() {
+    const section = element("section", "journey-section question-bank-update");
+    section.setAttribute("aria-labelledby", "journey-bank-update-title");
+    const heading = element("h2", "", t("typing.bankUpdate.title"));
+    heading.id = "journey-bank-update-title";
+    section.append(heading);
+    if (selectedType) {
+      section.append(element("p", "", t("typing.bankUpdate.description")), element("strong", "journey-reviewed-type", selectedType));
+    }
+    const retake = element("a", "btn-primary-brand", t("typing.bankUpdate.retake"));
+    retake.href = "typing.html";
+    section.append(retake);
     return section;
   }
 
@@ -247,8 +296,21 @@
   function render() {
     document.body.dataset.journeyMode = mode;
     renderHero();
-    if (mode === MODES.GENERIC) contentRoot.replaceChildren(buildGeneric());
-    else contentRoot.replaceChildren(buildStepper(), buildPreferences(), buildNextStep());
+    if (context && !hasCurrentQuestionBank) {
+      const children = [buildStepper()];
+      const bestFitSummary = buildBestFitSummary();
+      if (bestFitSummary) children.push(bestFitSummary);
+      children.push(isDirectSelection ? buildDirectEvidenceNotice() : buildLegacyEvidenceNotice());
+      if (selectedType) children.push(buildNextStep());
+      contentRoot.replaceChildren(...children);
+    } else if (mode === MODES.GENERIC) contentRoot.replaceChildren(buildGeneric());
+    else {
+      const children = [buildStepper()];
+      const bestFitSummary = buildBestFitSummary();
+      if (bestFitSummary) children.push(bestFitSummary);
+      children.push(buildPreferences(), buildNextStep());
+      contentRoot.replaceChildren(...children);
+    }
     if (window.location.hash === "#preferences") {
       window.requestAnimationFrame(() => document.getElementById("preferences")?.scrollIntoView({ block: "start" }));
     }
@@ -262,6 +324,9 @@
     getState: () => Object.freeze({
       mode,
       hasContext: Boolean(context),
+      hasCurrentQuestionBank,
+      hasReviewedBestFit,
+      isDirectSelection,
       selectedType,
       assessment
     })

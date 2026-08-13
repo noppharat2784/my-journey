@@ -37,18 +37,21 @@
   let domainObserver = null;
 
   const journeyContext = contextApi.load();
+  const hasCurrentQuestionBank = contextApi.hasCurrentAssessmentEvidence(journeyContext);
+  const hasReviewedBestFit = contextApi.hasReviewedBestFit(journeyContext);
+  const isDirectSelection = journeyContext?.bestFitReview?.source === "direct-selection";
   let assessment = null;
-  if (journeyContext) {
+  if (hasCurrentQuestionBank) {
     try {
       assessment = engine.buildAssessment(typingQuestions, journeyContext.responses);
     } catch (error) {
       assessment = null;
     }
   }
-  const reviewedType = assessment && journeyContext?.bestFitReview.status === "selected" && mbtiTypes[journeyContext.bestFitReview.selectedType]
+  const reviewedType = journeyContext?.bestFitReview.status === "selected" && mbtiTypes[journeyContext.bestFitReview.selectedType]
     ? journeyContext.bestFitReview.selectedType
     : null;
-  const mode = !assessment ? MODES.GENERIC : (reviewedType ? MODES.PERSONALIZED : MODES.PREFERENCE);
+  const mode = reviewedType ? MODES.PERSONALIZED : (assessment ? MODES.PREFERENCE : MODES.GENERIC);
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -87,7 +90,9 @@
     let descriptionKey = "applied.hero.generic.description";
     if (mode === MODES.PERSONALIZED) {
       titleKey = "applied.hero.personalized.title";
-      descriptionKey = "applied.hero.personalized.description";
+      descriptionKey = isDirectSelection && !assessment
+        ? "applied.hero.direct.description"
+        : "applied.hero.personalized.description";
     } else if (mode === MODES.PREFERENCE) {
       titleKey = "applied.hero.preference.title";
       descriptionKey = "applied.hero.preference.description";
@@ -105,7 +110,8 @@
     heading.id = "apply-steps-title";
     const list = journeyNavigation.buildStepper({
       currentStage: "apply",
-      hasAssessment: Boolean(assessment),
+      hasCurrentAssessmentEvidence: hasCurrentQuestionBank,
+      hasReviewedBestFit,
       reviewStatus: journeyContext?.bestFitReview.status,
       selectedType: reviewedType,
       className: "journey-stepper apply-stepper"
@@ -172,11 +178,34 @@
     section.append(heading);
     if (!assessment) {
       const empty = element("div", "apply-context-empty");
-      empty.append(
-        element("p", "", t("applied.context.generic")),
-        Object.assign(element("a", "btn-primary-brand", t("applied.context.start")), { href: "typing.html" })
-      );
+      if (isDirectSelection) {
+        empty.append(
+          element("p", "", t("applied.context.direct", { type: reviewedType })),
+          Object.assign(element("a", "btn-primary-brand", t("applied.context.directAction")), { href: "typing.html" })
+        );
+      } else if (journeyContext && !hasCurrentQuestionBank) {
+        empty.classList.add("question-bank-update");
+        empty.append(element("h3", "", t("typing.bankUpdate.title")));
+        if (reviewedType) empty.append(element("p", "", t("typing.bankUpdate.description")));
+        empty.append(Object.assign(element("a", "btn-primary-brand", t("typing.bankUpdate.retake")), { href: "typing.html" }));
+      } else {
+        empty.append(
+          element("p", "", t("applied.context.generic")),
+          Object.assign(element("a", "btn-primary-brand", t("applied.context.start")), { href: "typing.html" })
+        );
+      }
       section.append(empty);
+      if (reviewedType) {
+        const bestFit = element("aside", "apply-best-fit-context");
+        bestFit.append(
+          element("span", "apply-context-kicker", t("applied.context.bestFit")),
+          element("strong", "apply-best-fit-code", reviewedType),
+          element("p", "", t("applied.context.bestFitDescription"))
+        );
+        section.append(bestFit);
+        const typeContext = buildTypeContext();
+        if (typeContext) section.append(typeContext);
+      }
       return section;
     }
 
@@ -423,6 +452,9 @@
     getState: () => Object.freeze({
       mode,
       hasAssessment: Boolean(assessment),
+      hasCurrentQuestionBank,
+      hasReviewedBestFit,
+      isDirectSelection,
       reviewedType,
       assessment,
       selections: Object.freeze(Object.fromEntries(engine.DIMENSION_ORDER.map((dimension) => [dimension, selectionFor(dimension)])))

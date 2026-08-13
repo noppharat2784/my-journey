@@ -53,19 +53,22 @@
   if (!i18n || !contextApi || !journeyNavigation || !heroRoot || !contentRoot || typeof typingQuestions === "undefined" || typeof mbtiTypes === "undefined") return;
 
   const journeyContext = contextApi.load();
+  const hasCurrentQuestionBank = contextApi.hasCurrentAssessmentEvidence(journeyContext);
+  const hasReviewedBestFit = contextApi.hasReviewedBestFit(journeyContext);
+  const isDirectSelection = journeyContext?.bestFitReview?.source === "direct-selection";
   let assessment = null;
-  if (journeyContext) {
+  if (hasCurrentQuestionBank) {
     try {
       assessment = engine.buildAssessment(typingQuestions, journeyContext.responses);
     } catch (error) {
       assessment = null;
     }
   }
-  const reviewedType = assessment && journeyContext?.bestFitReview.status === "selected" && mbtiTypes[journeyContext.bestFitReview.selectedType]
+  const reviewedType = journeyContext?.bestFitReview.status === "selected" && mbtiTypes[journeyContext.bestFitReview.selectedType]
     ? journeyContext.bestFitReview.selectedType
     : null;
-  const mode = !assessment ? MODES.GENERIC : (reviewedType ? MODES.PERSONALIZED : MODES.PREFERENCE);
-  const bestFitStatus = assessment ? journeyContext.bestFitReview.status : null;
+  const mode = reviewedType ? MODES.PERSONALIZED : (assessment ? MODES.PREFERENCE : MODES.GENERIC);
+  const bestFitStatus = journeyContext ? journeyContext.bestFitReview.status : null;
   const viewedAreas = new Set();
   let areaObserver = null;
   let compareChoice = "";
@@ -108,7 +111,9 @@
     let descriptionKey = "reflect.hero.generic.description";
     if (mode === MODES.PERSONALIZED) {
       titleKey = "reflect.hero.personalized.title";
-      descriptionKey = "reflect.hero.personalized.description";
+      descriptionKey = isDirectSelection && !assessment
+        ? "reflect.hero.direct.description"
+        : "reflect.hero.personalized.description";
     } else if (mode === MODES.PREFERENCE) {
       titleKey = "reflect.hero.preference.title";
       descriptionKey = "reflect.hero.preference.description";
@@ -126,7 +131,8 @@
     heading.id = "reflect-steps-title";
     const list = journeyNavigation.buildStepper({
       currentStage: "compare",
-      hasAssessment: Boolean(assessment),
+      hasCurrentAssessmentEvidence: hasCurrentQuestionBank,
+      hasReviewedBestFit,
       reviewStatus: bestFitStatus,
       selectedType: reviewedType,
       className: "journey-stepper reflect-stepper"
@@ -146,7 +152,32 @@
     heading.id = "reflect-context-title";
     section.append(heading);
     if (!assessment) {
-      section.append(element("p", "reflect-section-intro", t("reflect.context.generic")));
+      if (journeyContext && !hasCurrentQuestionBank) {
+        const notice = element("div", "reflect-section-intro question-bank-update");
+        if (isDirectSelection) {
+          notice.append(
+            element("h3", "", t("reflect.context.directTitle")),
+            element("p", "", t("reflect.context.direct", { type: reviewedType })),
+            Object.assign(element("a", "btn-primary-brand", t("reflect.context.directAction")), { href: "typing.html" })
+          );
+        } else {
+          notice.append(element("h3", "", t("typing.bankUpdate.title")));
+          if (reviewedType) notice.append(element("p", "", t("typing.bankUpdate.description")));
+          notice.append(Object.assign(element("a", "btn-primary-brand", t("typing.bankUpdate.retake")), { href: "typing.html" }));
+        }
+        section.append(notice);
+        if (reviewedType) {
+          const bestFit = element("aside", "reflect-best-fit-context");
+          bestFit.setAttribute("aria-labelledby", "reflect-best-fit-title");
+          bestFit.append(element("span", "reflect-context-kicker", t("reflect.context.bestFitKicker")));
+          const bestFitHeading = element("h3", "", reviewedType);
+          bestFitHeading.id = "reflect-best-fit-title";
+          bestFit.append(bestFitHeading, element("p", "", t("reflect.context.bestFitDescription")));
+          section.append(bestFit);
+        }
+      } else {
+        section.append(element("p", "reflect-section-intro", t("reflect.context.generic")));
+      }
       return section;
     }
     section.append(element("p", "reflect-section-intro", t("reflect.context.description")));
@@ -513,6 +544,9 @@
     getState: () => Object.freeze({
       mode,
       hasAssessment: Boolean(assessment),
+      hasCurrentQuestionBank,
+      hasReviewedBestFit,
+      isDirectSelection,
       reviewedType,
       bestFitStatus,
       assessment,

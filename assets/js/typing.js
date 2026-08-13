@@ -24,6 +24,8 @@
   ]);
   const BEST_FIT_STATUSES = Object.freeze({ NOT_REVIEWED: "not-reviewed", SELECTED: "selected", DEFERRED: "deferred" });
   const BEST_FIT_SOURCE = "user-selection";
+  const DIRECT_SELECTION_SOURCE = "direct-selection";
+  const TYPE_GROUP_ORDER = Object.freeze(["Analysts", "Diplomats", "Sentinels", "Explorers"]);
   const DRAFT_PHASES = Object.freeze({ INITIAL: "initial-exploration", RETAKE: "retake" });
   const MAX_ACTIVE_PATH = 24;
 
@@ -36,7 +38,8 @@
     currentQuestionId: null,
     responses: Object.create(null),
     bestFitReview: createInitialBestFitReview(),
-    reviewInvalidated: false
+    reviewInvalidated: false,
+    directSelectionType: null
   };
   let completedContext = null;
   let pendingDraft = null;
@@ -190,7 +193,7 @@
     state.responses = Object.assign(Object.create(null), draft.responses);
     state.currentQuestionId = draft.currentQuestionId;
     state.view = "question";
-    const resumesCompletedEdit = Boolean(completedContext)
+    const resumesCompletedEdit = Boolean(completedContext?.isQuestionBankCurrent)
       && Object.keys(completedContext.responses).length === Object.keys(draft.responses).length
       && Object.entries(completedContext.responses).every(([questionId, response]) => draft.responses[questionId] === response);
     state.bestFitReview = resumesCompletedEdit
@@ -292,7 +295,192 @@
     start.append(" ", arrow);
     start.addEventListener("click", beginNewExploration);
     panel.append(icon, kicker, title, text, adaptiveNote, note, start);
+
+    const direct = element("section", "typing-direct-entry");
+    direct.append(
+      element("h3", "", i18n.t("typing.direct.entry.title")),
+      element("p", "", i18n.t("typing.direct.entry.description"))
+    );
+    const choose = element("button", "btn-secondary-brand", i18n.t("typing.direct.entry.action"));
+    choose.type = "button";
+    choose.addEventListener("click", () => {
+      state.view = "choose-type";
+      state.directSelectionType = null;
+      render();
+    });
+    direct.append(choose);
+    root.replaceChildren(panel, direct);
+  }
+
+  function getGroupedTypes() {
+    return TYPE_GROUP_ORDER.map((group) => ({
+      group,
+      types: Object.values(mbtiTypes).filter((type) => type.group === group)
+    }));
+  }
+
+  function renderTypeChooser() {
+    const panel = element("article", "typing-type-chooser");
+    panel.append(
+      element("span", "section-kicker", i18n.t("typing.direct.kicker")),
+      element("h2", "", i18n.t("typing.direct.title")),
+      element("p", "typing-intro-copy", i18n.t("typing.direct.description"))
+    );
+    const groups = element("div", "typing-type-groups");
+    getGroupedTypes().forEach(({ group, types }) => {
+      const section = element("section", `typing-type-group group-${group.toLowerCase()}`);
+      section.append(element("h3", "", group));
+      const grid = element("div", "typing-type-grid");
+      types.forEach((type) => {
+        const button = element("button", "typing-type-option");
+        button.type = "button";
+        button.setAttribute("aria-label", i18n.t("typing.direct.selectLabel", { type: type.code, title: local(type.title) }));
+        const image = element("img", "typing-type-option-image");
+        image.src = type.image;
+        image.alt = "";
+        image.loading = "lazy";
+        button.append(
+          image,
+          element("strong", "typing-type-option-code", type.code),
+          element("span", "typing-type-option-title", local(type.title))
+        );
+        button.addEventListener("click", () => {
+          state.directSelectionType = type.code;
+          state.view = "confirm-type";
+          render();
+        });
+        grid.append(button);
+      });
+      section.append(grid);
+      groups.append(section);
+    });
+    const cancel = element("button", "typing-back", i18n.t("typing.direct.back"));
+    cancel.type = "button";
+    cancel.addEventListener("click", () => {
+      state.view = "intro";
+      state.directSelectionType = null;
+      render();
+    });
+    panel.append(groups, cancel);
     root.replaceChildren(panel);
+  }
+
+  function renderTypeConfirmation() {
+    const code = state.directSelectionType;
+    const type = mbtiTypes[code];
+    if (!type) {
+      state.view = "choose-type";
+      render();
+      return;
+    }
+    const panel = element("article", "typing-direct-confirmation");
+    panel.append(
+      element("span", "section-kicker", i18n.t("typing.direct.confirm.kicker")),
+      element("h2", "", i18n.t("typing.direct.confirm.title", { type: code })),
+      element("p", "typing-intro-copy", i18n.t("typing.direct.confirm.description", { type: code }))
+    );
+    const identity = element("div", "typing-direct-identity");
+    const image = element("img", "typing-direct-identity-image");
+    image.src = type.image;
+    image.alt = i18n.t("typing.direct.imageAlt", { type: code, title: local(type.title) });
+    identity.append(image, element("strong", "typing-best-fit-code", code), element("span", "", local(type.title)));
+    const actions = element("div", "typing-result-actions");
+    const confirm = element("button", "btn-primary-brand", i18n.t("typing.direct.confirm.action", { type: code }));
+    confirm.type = "button";
+    confirm.addEventListener("click", () => {
+      if (!journeyContext?.selectTypeDirectly(code)) return;
+      completedContext = journeyContext.load();
+      state.bestFitReview = { ...completedContext.bestFitReview };
+      state.view = "direct-success";
+      render();
+    });
+    const chooseAgain = element("button", "btn-secondary-brand", i18n.t("typing.direct.confirm.change"));
+    chooseAgain.type = "button";
+    chooseAgain.addEventListener("click", () => {
+      state.view = "choose-type";
+      render();
+    });
+    const cancel = element("button", "typing-back", i18n.t("typing.direct.confirm.cancel"));
+    cancel.type = "button";
+    cancel.addEventListener("click", () => {
+      state.view = "intro";
+      state.directSelectionType = null;
+      render();
+    });
+    actions.append(confirm, chooseAgain, cancel);
+    panel.append(identity, actions);
+    root.replaceChildren(panel);
+  }
+
+  function renderDirectSuccess() {
+    const code = state.bestFitReview.selectedType;
+    if (!mbtiTypes[code]) {
+      state.view = "intro";
+      render();
+      return;
+    }
+    const result = element("article", "typing-direct-success");
+    const retakeNotice = buildRetakeDraftNotice();
+    if (retakeNotice) result.append(retakeNotice);
+    const panel = element("section", "typing-direct-success-panel");
+    panel.append(
+      element("span", "section-kicker", i18n.t("typing.direct.success.kicker")),
+      element("h2", "", i18n.t("typing.direct.success.title", { type: code })),
+      element("strong", "typing-best-fit-code", code),
+      element("p", "typing-intro-copy", i18n.t("typing.direct.success.description", { type: code }))
+    );
+    const actions = element("div", "typing-result-actions");
+    const journey = element("a", "btn-primary-brand", i18n.t("typing.direct.success.journey"));
+    journey.href = "journey.html";
+    const profile = element("a", "btn-secondary-brand", i18n.t("typing.direct.success.profile", { type: code }));
+    profile.href = `type-detail.html?type=${encodeURIComponent(code)}`;
+    const discover = element("button", "btn-secondary-brand", i18n.t("typing.direct.success.discovery"));
+    discover.type = "button";
+    discover.addEventListener("click", beginNewExploration);
+    const change = element("button", "typing-back", i18n.t("typing.direct.success.change"));
+    change.type = "button";
+    change.addEventListener("click", () => {
+      state.directSelectionType = null;
+      state.view = "choose-type";
+      render();
+    });
+    actions.append(journey, profile, discover, change);
+    panel.append(actions);
+    result.append(panel);
+    root.replaceChildren(result);
+  }
+
+  function renderLegacyContext() {
+    const result = element("article", "typing-result typing-legacy-context");
+    result.dataset.questionBankCurrent = "false";
+    const retakeNotice = buildRetakeDraftNotice();
+    if (retakeNotice) result.append(retakeNotice);
+
+    const panel = element("section", "question-bank-update");
+    panel.setAttribute("aria-labelledby", "typing-bank-update-title");
+    const title = element("h2", "", i18n.t("typing.bankUpdate.title"));
+    title.id = "typing-bank-update-title";
+    panel.append(title);
+
+    if (state.bestFitReview.status === BEST_FIT_STATUSES.SELECTED && state.bestFitReview.selectedType) {
+      panel.append(element("p", "", i18n.t("typing.bankUpdate.description")), element("strong", "typing-best-fit-code", state.bestFitReview.selectedType));
+    }
+
+    const actions = element("div", "typing-result-actions");
+    const retake = element("button", "btn-primary-brand", i18n.t("typing.bankUpdate.retake"));
+    retake.type = "button";
+    retake.addEventListener("click", beginNewExploration);
+    actions.append(retake);
+    if (state.bestFitReview.selectedType) {
+      const explore = element("a", "btn-secondary-brand", i18n.t("typing.bankUpdate.exploreType", { type: state.bestFitReview.selectedType }));
+      explore.href = `type-detail.html?type=${encodeURIComponent(state.bestFitReview.selectedType)}`;
+      const journey = element("a", "btn-secondary-brand", i18n.t("typing.bankUpdate.journey"));
+      journey.href = "journey.html";
+      actions.append(explore, journey);
+    }
+    panel.append(actions);
+    result.append(panel);
+    root.replaceChildren(result);
   }
 
   function buildProgress(question, sequence, complete = false) {
@@ -810,7 +998,7 @@
     resume.addEventListener("click", continueDraft);
     const restartDraft = element("button", "btn-secondary-brand", i18n.t("typing.resume.startOver"));
     restartDraft.type = "button";
-    restartDraft.addEventListener("click", () => requestRestart("result"));
+    restartDraft.addEventListener("click", () => requestRestart(state.view));
     actions.append(resume, restartDraft);
     notice.append(copy, actions);
     return notice;
@@ -895,7 +1083,11 @@
     if (state.view === "intro") renderIntro();
     else if (state.view === "resume") renderResume();
     else if (state.view === "restart-confirm") renderRestartConfirmation();
+    else if (state.view === "choose-type") renderTypeChooser();
+    else if (state.view === "confirm-type") renderTypeConfirmation();
+    else if (state.view === "direct-success") renderDirectSuccess();
     else if (state.view === "question") renderQuestion();
+    else if (state.view === "legacy-context") renderLegacyContext();
     else renderResult();
   }
 
@@ -903,10 +1095,35 @@
     completedContext = journeyContext?.load() || null;
     pendingDraft = typingDraft?.load() || null;
 
-    if (completedContext) {
+    if (new URLSearchParams(window.location.search).get("mode") === "choose-type") {
+      state.view = "choose-type";
+      state.bestFitReview = completedContext ? { ...completedContext.bestFitReview } : createInitialBestFitReview();
+      return;
+    }
+
+    if (completedContext?.bestFitReview?.source === DIRECT_SELECTION_SOURCE) {
+      state.view = "direct-success";
+      state.responses = completedContext.isQuestionBankCurrent
+        ? Object.assign(Object.create(null), completedContext.responses)
+        : Object.create(null);
+      state.bestFitReview = { ...completedContext.bestFitReview };
+      if (pendingDraft?.phase !== DRAFT_PHASES.RETAKE) clearTypingDraft();
+      return;
+    }
+
+    if (completedContext?.isQuestionBankCurrent) {
       state.view = "result";
       state.currentQuestionId = null;
       state.responses = Object.assign(Object.create(null), completedContext.responses);
+      state.bestFitReview = { ...completedContext.bestFitReview };
+      if (pendingDraft?.phase !== DRAFT_PHASES.RETAKE) clearTypingDraft();
+      return;
+    }
+
+    if (completedContext) {
+      state.view = "legacy-context";
+      state.currentQuestionId = null;
+      state.responses = Object.create(null);
       state.bestFitReview = { ...completedContext.bestFitReview };
       if (pendingDraft?.phase !== DRAFT_PHASES.RETAKE) clearTypingDraft();
       return;
@@ -931,9 +1148,12 @@
       responses: Object.freeze({ ...state.responses }),
       bestFitReview: Object.freeze({ ...state.bestFitReview }),
       reviewInvalidated: state.reviewInvalidated,
+      directSelectionType: state.directSelectionType,
       draftPhase: activeDraftPhase,
       hasPendingDraft: Boolean(pendingDraft),
-      hasCompletedContext: Boolean(completedContext)
+      hasCompletedContext: Boolean(completedContext),
+      completedQuestionBankVersion: completedContext?.questionBankVersion || null,
+      isCompletedQuestionBankCurrent: Boolean(completedContext?.isQuestionBankCurrent)
     })
   });
   initializeState();

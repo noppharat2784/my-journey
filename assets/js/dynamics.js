@@ -18,6 +18,8 @@
   const queryType = (params.get("type") || "").trim().toUpperCase();
   const validQueryType = dynamicsData.types[queryType] ? queryType : null;
   const journeyContext = contextApi.load();
+  const hasCurrentAssessmentEvidence = contextApi.hasCurrentAssessmentEvidence(journeyContext);
+  const hasReviewedBestFit = contextApi.hasReviewedBestFit(journeyContext);
   const reviewedType = journeyContext?.bestFitReview.status === "selected" && dynamicsData.types[journeyContext.bestFitReview.selectedType]
     ? journeyContext.bestFitReview.selectedType
     : null;
@@ -76,7 +78,8 @@
     const node = section("dynamics-stepper-section", "dynamics.steps.title", "dynamics-steps-title");
     const list = journeyNavigation.buildStepper({
       currentStage: "dynamics",
-      hasAssessment: Boolean(journeyContext),
+      hasCurrentAssessmentEvidence,
+      hasReviewedBestFit,
       reviewStatus: journeyContext?.bestFitReview.status,
       selectedType: reviewedType,
       className: "journey-stepper dynamics-stepper"
