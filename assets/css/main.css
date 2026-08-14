@@ -812,6 +812,54 @@
   gap: 12px;
 }
 
+.typing-resume-start-over,
+.typing-assessment-escape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-family: var(--nav-font);
+  font-size: 13px;
+  font-weight: 650;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+
+.typing-resume-start-over {
+  margin-top: 14px;
+  color: #8a4054;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.typing-assessment-escape {
+  margin: 10px auto 0;
+  color: var(--accent-color);
+}
+
+.typing-resume-start-over:hover,
+.typing-assessment-escape:hover {
+  background: color-mix(in srgb, var(--accent-color), transparent 94%);
+}
+
+.typing-resume-start-over:focus-visible,
+.typing-assessment-escape:focus-visible,
+.typing-destructive-action:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent-color), transparent 35%);
+  outline-offset: 3px;
+}
+
+.typing-restart-confirmation .typing-destructive-action {
+  background: #93445b;
+  box-shadow: 0 12px 25px rgba(91, 39, 55, 0.2);
+}
+
+.typing-restart-confirmation .typing-destructive-action:hover {
+  background: #773347;
+}
+
 .typing-retake-notice {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

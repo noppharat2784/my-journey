@@ -45,6 +45,7 @@
   let pendingDraft = null;
   let activeDraftPhase = null;
   let restartReturnState = null;
+  let directSelectionReturnState = null;
   const telemetryState = {
     discoveryStarted: false,
     initialCompleted: false,
@@ -212,6 +213,34 @@
     applyDraft(pendingDraft);
   }
 
+  function openTypeChooser(returnView = state.view) {
+    directSelectionReturnState = {
+      view: returnView,
+      currentQuestionId: state.currentQuestionId
+    };
+    state.view = "choose-type";
+    state.directSelectionType = null;
+    render();
+  }
+
+  function returnFromTypeChooser() {
+    state.view = directSelectionReturnState?.view || "intro";
+    state.currentQuestionId = directSelectionReturnState?.currentQuestionId || null;
+    state.directSelectionType = null;
+    directSelectionReturnState = null;
+    render();
+  }
+
+  function openDiscoveryChoice() {
+    if (pendingDraft) {
+      state.view = "resume";
+      state.currentQuestionId = null;
+      render();
+      return;
+    }
+    beginNewExploration();
+  }
+
   function requestRestart(returnView = state.view) {
     restartReturnState = {
       view: returnView,
@@ -242,17 +271,20 @@
     icon.innerHTML = '<i class="bi bi-arrow-repeat" aria-hidden="true"></i>';
     const kicker = element("span", "section-kicker", i18n.t("typing.resume.kicker"));
     const title = element("h2", "", i18n.t("typing.resume.title"));
-    const text = element("p", "typing-intro-copy", i18n.t("typing.resume.description"));
-    const progress = element("p", "typing-resume-progress", i18n.t("typing.resume.progress", { count: Object.keys(pendingDraft?.responses || {}).length }));
+    const answeredCount = Object.keys(pendingDraft?.responses || {}).length;
+    const text = element("p", "typing-intro-copy", i18n.t("typing.resume.description", { answeredCount }));
     const actions = element("div", "typing-resume-actions");
     const resume = element("button", "btn-primary-brand", i18n.t("typing.resume.continue"));
     resume.type = "button";
     resume.addEventListener("click", continueDraft);
-    const startOver = element("button", "btn-secondary-brand", i18n.t("typing.resume.startOver"));
+    const chooseType = element("button", "btn-secondary-brand", i18n.t("typing.resume.chooseType"));
+    chooseType.type = "button";
+    chooseType.addEventListener("click", () => openTypeChooser("resume"));
+    const startOver = element("button", "typing-resume-start-over", i18n.t("typing.resume.startOver"));
     startOver.type = "button";
     startOver.addEventListener("click", () => requestRestart("resume"));
-    actions.append(resume, startOver);
-    panel.append(icon, kicker, title, text, progress, actions);
+    actions.append(resume, chooseType);
+    panel.append(icon, kicker, title, text, actions, startOver);
     root.replaceChildren(panel);
   }
 
@@ -271,7 +303,7 @@
     const cancel = element("button", "btn-secondary-brand", i18n.t("typing.restartConfirm.cancel"));
     cancel.type = "button";
     cancel.addEventListener("click", cancelRestart);
-    const confirm = element("button", "btn-primary-brand", i18n.t("typing.restartConfirm.confirm"));
+    const confirm = element("button", "btn-primary-brand typing-destructive-action", i18n.t("typing.restartConfirm.confirm"));
     confirm.type = "button";
     confirm.addEventListener("click", confirmRestart);
     actions.append(cancel, confirm);
@@ -303,11 +335,7 @@
     );
     const choose = element("button", "btn-secondary-brand", i18n.t("typing.direct.entry.action"));
     choose.type = "button";
-    choose.addEventListener("click", () => {
-      state.view = "choose-type";
-      state.directSelectionType = null;
-      render();
-    });
+    choose.addEventListener("click", () => openTypeChooser("intro"));
     direct.append(choose);
     root.replaceChildren(panel, direct);
   }
@@ -356,11 +384,7 @@
     });
     const cancel = element("button", "typing-back", i18n.t("typing.direct.back"));
     cancel.type = "button";
-    cancel.addEventListener("click", () => {
-      state.view = "intro";
-      state.directSelectionType = null;
-      render();
-    });
+    cancel.addEventListener("click", returnFromTypeChooser);
     panel.append(groups, cancel);
     root.replaceChildren(panel);
   }
@@ -391,6 +415,7 @@
       if (!journeyContext?.selectTypeDirectly(code)) return;
       completedContext = journeyContext.load();
       state.bestFitReview = { ...completedContext.bestFitReview };
+      directSelectionReturnState = null;
       state.view = "direct-success";
       render();
     });
@@ -402,11 +427,7 @@
     });
     const cancel = element("button", "typing-back", i18n.t("typing.direct.confirm.cancel"));
     cancel.type = "button";
-    cancel.addEventListener("click", () => {
-      state.view = "intro";
-      state.directSelectionType = null;
-      render();
-    });
+    cancel.addEventListener("click", returnFromTypeChooser);
     actions.append(confirm, chooseAgain, cancel);
     panel.append(identity, actions);
     root.replaceChildren(panel);
@@ -436,14 +457,10 @@
     profile.href = `type-detail.html?type=${encodeURIComponent(code)}`;
     const discover = element("button", "btn-secondary-brand", i18n.t("typing.direct.success.discovery"));
     discover.type = "button";
-    discover.addEventListener("click", beginNewExploration);
+    discover.addEventListener("click", openDiscoveryChoice);
     const change = element("button", "typing-back", i18n.t("typing.direct.success.change"));
     change.type = "button";
-    change.addEventListener("click", () => {
-      state.directSelectionType = null;
-      state.view = "choose-type";
-      render();
-    });
+    change.addEventListener("click", () => openTypeChooser("direct-success"));
     actions.append(journey, profile, discover, change);
     panel.append(actions);
     result.append(panel);
@@ -615,9 +632,15 @@
     restart.type = "button";
     restart.addEventListener("click", () => requestRestart("question"));
     actions.append(back, restart);
+    const chooseTypeInstead = element("button", "typing-assessment-escape", i18n.t("typing.question.chooseTypeInstead"));
+    chooseTypeInstead.type = "button";
+    chooseTypeInstead.addEventListener("click", () => {
+      saveTypingDraft();
+      openTypeChooser("question");
+    });
     card.append(phase, questionBlock, options, scaleFieldset);
     if (dimensionInstruction) card.append(dimensionInstruction);
-    card.append(actions);
+    card.append(actions, chooseTypeInstead);
     root.replaceChildren(card);
   }
 
@@ -1101,6 +1124,14 @@
       return;
     }
 
+    if (pendingDraft) {
+      state.view = "resume";
+      state.currentQuestionId = null;
+      state.responses = Object.create(null);
+      state.bestFitReview = completedContext ? { ...completedContext.bestFitReview } : createInitialBestFitReview();
+      return;
+    }
+
     if (completedContext?.bestFitReview?.source === DIRECT_SELECTION_SOURCE) {
       state.view = "direct-success";
       state.responses = completedContext.isQuestionBankCurrent
@@ -1126,14 +1157,6 @@
       state.responses = Object.create(null);
       state.bestFitReview = { ...completedContext.bestFitReview };
       if (pendingDraft?.phase !== DRAFT_PHASES.RETAKE) clearTypingDraft();
-      return;
-    }
-
-    if (pendingDraft) {
-      state.view = "resume";
-      state.currentQuestionId = null;
-      state.responses = Object.create(null);
-      state.bestFitReview = createInitialBestFitReview();
       return;
     }
 
