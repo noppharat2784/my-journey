@@ -2,6 +2,10 @@ window.mbtiTranslations = Object.freeze({
   th: Object.freeze({
     "language.change": "เปลี่ยนภาษา",
     "language.mobileLabel": "ภาษา / Language",
+    "theme.label": "ธีม",
+    "theme.system": "ตามระบบ",
+    "theme.light": "สว่าง",
+    "theme.dark": "มืด",
     "nav.mainLabel": "เมนูหลัก",
     "nav.logoHome": "กลับหน้าแรก My Journey",
     "nav.home": "หน้าแรก",
@@ -743,6 +747,10 @@ window.mbtiTranslations = Object.freeze({
   en: Object.freeze({
     "language.change": "Change language",
     "language.mobileLabel": "Language / ภาษา",
+    "theme.label": "Theme",
+    "theme.system": "System",
+    "theme.light": "Light",
+    "theme.dark": "Dark",
     "nav.mainLabel": "Main navigation",
     "nav.logoHome": "Return to the My Journey home page",
     "nav.home": "Home",
