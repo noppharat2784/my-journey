@@ -2,6 +2,8 @@
   "name": "my-journey",
   "private": true,
   "scripts": {
-    "build": "node scripts/build-dist.mjs"
+    "build": "node scripts/build-dist.mjs",
+    "validate:question-bank": "node scripts/validate-question-bank.mjs",
+    "test:question-bank-compat": "node scripts/test-question-bank-compat.mjs"
   }
 }

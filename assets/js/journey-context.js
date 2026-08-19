@@ -43,6 +43,11 @@
     return validated;
   }
 
+  function quarantineHistoricalResponses(responses) {
+    if (!responses || typeof responses !== "object" || Array.isArray(responses)) return null;
+    return {};
+  }
+
   function validateBestFitReview(review) {
     if (!hasExactKeys(review, ["status", "selectedType", "source", "candidateOrigin"]) || !STATUSES.includes(review.status)) return null;
     const selectedType = review.selectedType ?? null;
@@ -70,14 +75,17 @@
     const bestFitReview = validateBestFitReview(value.bestFitReview);
     if (!bestFitReview) return null;
     const directSelection = bestFitReview.source === SOURCES.DIRECT;
-    const responses = validateResponses(value.responses, directSelection);
-    if (!responses || !bestFitReview) return null;
+    const isCurrentQuestionBank = Boolean(QUESTION_BANK_VERSION && hasCurrentShape && value.questionBankVersion === QUESTION_BANK_VERSION);
+    const responses = isCurrentQuestionBank
+      ? validateResponses(value.responses, directSelection)
+      : quarantineHistoricalResponses(value.responses);
+    if (!responses) return null;
     const hasEvidence = Object.keys(responses).length > 0;
     return Object.freeze({
       schemaVersion: SCHEMA_VERSION,
       questionBankVersion: hasCurrentShape ? value.questionBankVersion : null,
-      isQuestionBankCurrent: Boolean(hasEvidence && QUESTION_BANK_VERSION && hasCurrentShape && value.questionBankVersion === QUESTION_BANK_VERSION),
-      hasCurrentAssessmentEvidence: Boolean(hasEvidence && QUESTION_BANK_VERSION && hasCurrentShape && value.questionBankVersion === QUESTION_BANK_VERSION),
+      isQuestionBankCurrent: Boolean(hasEvidence && isCurrentQuestionBank),
+      hasCurrentAssessmentEvidence: Boolean(hasEvidence && isCurrentQuestionBank),
       hasReviewedBestFit: bestFitReview.status === "selected",
       savedAt: value.savedAt,
       responses: Object.freeze(responses),

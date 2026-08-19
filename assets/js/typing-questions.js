@@ -1,17 +1,17 @@
 /*
- * GUIDED DISCOVERY QUESTION BANK v2
- * The approved E/I, S/N, T/F, and J/P items below are frozen v2 prototype content for engine testing.
+ * GUIDED DISCOVERY QUESTION BANK v2.1
+ * The approved E/I, S/N, T/F, and J/P items below are frozen v2.1 prototype content for engine testing.
  * All items and development thresholds require human, source, and pilot review.
  * Nothing in this file is a validated psychometric assessment item bank.
  */
-const QUESTION_BANK_VERSION = "typing-question-bank-v2";
+const QUESTION_BANK_VERSION = "typing-question-bank-v2.1";
 
 const typingQuestions = Object.freeze([
   Object.freeze({
     id: "EI-O1", dimension: "EI", channel: "orientation", stage: "initial", context: "orientation",
-    prompt: Object.freeze({ th: "คุณเจอเรื่องใหม่ที่น่าสนใจ แต่ยังไม่รู้ว่าตัวเองคิดอย่างไรกับมัน โดยธรรมชาติคุณมักเริ่มจากทางไหนก่อน?", en: "You come across something new that interests you, but you are not yet sure what you think about it. What do you naturally tend to do first?" }),
-    optionA: Object.freeze({ th: "เข้าไปสำรวจเรื่องนั้นต่อ เช่น ลองดู ลองทำ หรือคุยเกี่ยวกับมัน แล้วสังเกตว่าความสนใจและความคิดของตัวเองพาไปทางไหน", en: "Explore it further—perhaps by looking into it, trying something, or talking about it—and notice where your interest and thoughts begin to lead." }),
-    optionB: Object.freeze({ th: "ขออยู่กับสิ่งที่เพิ่งรับมาก่อนสักพัก ให้ตัวเองได้คิดและจับมุมของตัวเองก่อน แล้วค่อยออกไปสำรวจต่อ", en: "Spend some time with what you have just taken in, giving yourself room to form your own thoughts about it before exploring further." }),
+    prompt: Object.freeze({ th: "คุณเจอเรื่องใหม่ที่น่าสนใจ แต่ยังไม่แน่ใจว่าตัวเองคิดอย่างไรกับมัน โดยธรรมชาติคุณมักเริ่มแบบไหนก่อน?", en: "You come across something new that interests you, but you are not yet sure what you think about it. What do you naturally tend to do first?" }),
+    optionA: Object.freeze({ th: "เข้าไปสำรวจเรื่องนั้นต่อก่อน เช่น ลองดู ลองทำ หรือคุยเกี่ยวกับมัน แล้วให้ความคิดของตัวเองค่อย ๆ ชัดขึ้นจากสิ่งที่ได้ลอง", en: "Explore it further—perhaps by looking into it, trying something, or talking about it—and notice where your interest and thoughts begin to lead." }),
+    optionB: Object.freeze({ th: "ใช้เวลาคิดกับเรื่องนั้นด้วยตัวเองก่อน จนเริ่มเห็นว่าตัวเองมองเรื่องนี้อย่างไร แล้วค่อยไปสำรวจต่อ", en: "Spend some time with what you have just taken in, giving yourself room to form your own thoughts about it before exploring further." }),
     preferenceA: "E", preferenceB: "I"
   }),
   Object.freeze({
@@ -24,8 +24,8 @@ const typingQuestions = Object.freeze([
   Object.freeze({
     id: "TF-A1", dimension: "TF", channel: "anchor", stage: "initial", context: "anchor",
     prompt: Object.freeze({ th: "มีสองทางเลือกที่ต่างก็มีข้อดี และคุณยังไม่เอนไปทางไหน คุณมักเริ่มจากคำถามแบบไหน?", en: "Two options both have good points, and you are not leaning either way yet. What kind of question do you usually start with?" }),
-    optionA: Object.freeze({ th: "เรื่องนี้ควรใช้เกณฑ์อะไรในการตัดสิน แล้วเมื่อใช้เกณฑ์นั้นเปรียบเทียบกัน แต่ละทางให้ผลอย่างไร", en: "What criteria should guide this decision, and when you compare the options using those criteria, how does each one come out?" }),
-    optionB: Object.freeze({ th: "สำหรับเรื่องนี้ อะไรสำคัญกับคนและสิ่งที่เกี่ยวข้อง แล้วแต่ละทางตอบต่อสิ่งเหล่านั้นอย่างไร", en: "What matters to the people and things involved here, and how does each option respond to that?" }),
+    optionA: Object.freeze({ th: "ดูว่าในสถานการณ์นี้ควรใช้เกณฑ์อะไรในการตัดสิน แล้วใช้เกณฑ์นั้นเปรียบเทียบว่าแต่ละทางเลือกเหมาะแค่ไหน", en: "What criteria should guide this decision, and when you compare the options using those criteria, how does each one come out?" }),
+    optionB: Object.freeze({ th: "ดูว่าในสถานการณ์นี้อะไรสำคัญต่อผู้เกี่ยวข้อง แล้วแต่ละทางเลือกจะส่งผลต่อสิ่งสำคัญเหล่านั้นอย่างไร", en: "What matters to the people and things involved here, and how does each option respond to that?" }),
     preferenceA: "T", preferenceB: "F"
   }),
   Object.freeze({
@@ -59,8 +59,8 @@ const typingQuestions = Object.freeze([
   Object.freeze({
     id: "JP-S1", dimension: "JP", channel: "structure", stage: "initial", context: "structure",
     prompt: Object.freeze({ th: "คุณกำลังเริ่มงานที่มีหลายขั้นตอน เป้าหมายค่อนข้างชัด แต่เลือกวิธีทำเองได้ แบบไหนมักรู้สึกเป็นธรรมชาติกว่าสำหรับคุณ?", en: "You are starting a task with several stages. The goal is fairly clear, but you can choose how to get there. Which approach tends to feel more natural?" }),
-    optionA: Object.freeze({ th: "กำหนดเป้าหมายและสิ่งที่จำเป็นของช่วงแรกไว้ก่อน แล้วเปิดให้รายละเอียดของขั้นต่อ ๆ ไปปรับตามสิ่งที่พบระหว่างทาง", en: "Set the goal and what needs to be clear for the first stage, then let the details of later stages adjust as you learn more along the way." }),
-    optionB: Object.freeze({ th: "วางลำดับหลักและจุดสำคัญของงานไว้ก่อน แล้วใช้กรอบนั้นเดินต่อ โดยปรับเมื่อระหว่างทางมีสิ่งที่เปลี่ยนไป", en: "Lay out the main sequence and key points in advance, then use that structure to move forward and adjust it when something changes." }),
+    optionA: Object.freeze({ th: "วางช่วงแรกให้พอเริ่มได้ ส่วนขั้นต่อ ๆ ไปยังเปิดไว้ก่อน แล้วค่อยตัดสินใจว่าจะทำอะไรต่อระหว่างที่งานดำเนินไป", en: "Set the goal and what needs to be clear for the first stage, then let the details of later stages adjust as you learn more along the way." }),
+    optionB: Object.freeze({ th: "วางไว้ตั้งแต่ก่อนเริ่มว่าจะต้องทำอะไรบ้าง และอะไรควรมาก่อน–หลัง แม้รายละเอียดของแต่ละช่วงจะค่อยตัดสินใจทีหลังได้", en: "Lay out the main sequence and key points in advance, then use that structure to move forward and adjust it when something changes." }),
     preferenceA: "P", preferenceB: "J"
   }),
   Object.freeze({
@@ -72,9 +72,9 @@ const typingQuestions = Object.freeze([
   }),
   Object.freeze({
     id: "SN-X1", dimension: "SN", channel: "extension", stage: "initial", context: "extension",
-    prompt: Object.freeze({ th: "คุณพอเข้าใจเรื่องหนึ่งแล้วและยังอยากรู้ต่อ ความสนใจของคุณมักไปทางไหน?", en: "You understand something reasonably well and still want to explore further. Where does your curiosity tend to go?" }),
-    optionA: Object.freeze({ th: "อยากดูว่าเรื่องเดียวกันเกิดขึ้นจริงในกรณีอื่น ๆ อย่างไร เมื่อรายละเอียดหรือเงื่อนไขเปลี่ยนไป", en: "See how the same thing actually shows up in other cases as the details or conditions change." }),
-    optionB: Object.freeze({ th: "อยากดูว่าสิ่งที่รู้เชื่อมกับเรื่องอื่นอย่างไร หรือยังสามารถมองและตีความมันในมุมไหนได้อีก", en: "See how what you know connects with other things, or what other ways there may be to interpret it." }),
+    prompt: Object.freeze({ th: "เมื่อคุณพอเข้าใจเรื่องหนึ่งแล้วและยังอยากสำรวจต่อ ความสนใจของคุณมักไปทางไหน?", en: "You understand something reasonably well and still want to explore further. Where does your curiosity tend to go?" }),
+    optionA: Object.freeze({ th: "ดูต่อว่าเมื่อรายละเอียดหรือเงื่อนไขต่างกัน สิ่งที่เกิดขึ้นเป็นอย่างไรในแต่ละกรณี", en: "See how the same thing actually shows up in other cases as the details or conditions change." }),
+    optionB: Object.freeze({ th: "ดูต่อว่าสิ่งต่าง ๆ ที่เกี่ยวข้องเชื่อมโยงกันอย่างไร และจากความเชื่อมโยงนั้นมองเห็นอะไรต่อได้บ้าง", en: "See how what you know connects with other things, or what other ways there may be to interpret it." }),
     preferenceA: "S", preferenceB: "N"
   }),
   Object.freeze({
